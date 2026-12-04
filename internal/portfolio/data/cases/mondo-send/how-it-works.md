@@ -1,0 +1,3 @@
+O usuário seleciona um ou mais arquivos no Nautilus e escolhe enviar para o dispositivo Bluetooth favorito. Uma extensão do gerenciador de arquivos oferece essa ação contextual; o Mondó reúne os arquivos e o destino em uma confirmação explícita antes de iniciar a transferência.
+
+Desenvolvido em Python com GTK 4, PyGObject e libadwaita, o aplicativo segue as Diretrizes de Interface Humana do GNOME. BlueZ e OBEX fazem a comunicação com os dispositivos. Durante o envio, o Mondó acompanha o progresso, permite cancelar com segurança e, após uma falha parcial, retoma pelo primeiro arquivo ainda não confirmado.

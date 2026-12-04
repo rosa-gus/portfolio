@@ -183,27 +183,25 @@ templ ProjectPage(profile portfolio.ProfileContent, project portfolio.Project, b
 		<head>
 			<meta charset="utf-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
-			<meta name="description" content={ projectMetadataDescription(profile, project) }/>
+			<meta name="description" content={ projectMetadataDescription(project) }/>
+			<meta name="theme-color" content={ project.Tone }/>
 			@siteIcons(basePath)
 			@themeHead()
-			<title>{ projectMetadataTitle(profile, project) }</title>
+			<title>{ projectMetadataTitle(project) }</title>
 			<link rel="canonical" href={ externalURL(publicProjectURL(publicURL, project.Slug)) }/>
 			<meta property="og:locale" content="pt_BR"/>
 			<meta property="og:type" content="website"/>
 			<meta property="og:site_name" content={ siteMetadataTitle(profile) }/>
-			<meta property="og:title" content={ projectMetadataTitle(profile, project) }/>
-			<meta property="og:description" content={ projectMetadataDescription(profile, project) }/>
+			<meta property="og:title" content={ projectMetadataTitle(project) }/>
+			<meta property="og:description" content={ projectMetadataDescription(project) }/>
 			<meta property="og:url" content={ publicProjectURL(publicURL, project.Slug) }/>
-			<meta property="og:image" content={ socialImageURL(publicURL) }/>
-			<meta property="og:image:type" content="image/png"/>
-			<meta property="og:image:width" content="1000"/>
-			<meta property="og:image:height" content="525"/>
-			<meta property="og:image:alt" content={ profile.SEO.SocialImageAlt }/>
+			<meta property="og:image" content={ projectSocialImageURL(publicURL, project) }/>
+			<meta property="og:image:alt" content={ projectSocialImageAlt(profile, project) }/>
 			<meta name="twitter:card" content="summary_large_image"/>
-			<meta name="twitter:title" content={ projectMetadataTitle(profile, project) }/>
-			<meta name="twitter:description" content={ projectMetadataDescription(profile, project) }/>
-			<meta name="twitter:image" content={ socialImageURL(publicURL) }/>
-			<meta name="twitter:image:alt" content={ profile.SEO.SocialImageAlt }/>
+			<meta name="twitter:title" content={ projectMetadataTitle(project) }/>
+			<meta name="twitter:description" content={ projectMetadataDescription(project) }/>
+			<meta name="twitter:image" content={ projectSocialImageURL(publicURL, project) }/>
+			<meta name="twitter:image:alt" content={ projectSocialImageAlt(profile, project) }/>
 			for _, stylesheet := range appStylesheets() {
 				<link rel="stylesheet" href={ siteURL(basePath, stylesheet) }/>
 			}

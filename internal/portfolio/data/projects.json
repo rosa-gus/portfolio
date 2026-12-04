@@ -207,7 +207,7 @@
         {
           "id": "coleoptera-experiment-cover",
           "src": "/projects/covers/coleoptera-identifier.webp",
-          "alt": "Besouro preto sobre um tronco com musgo, em tons de verde e preto com dithering Bayer.",
+          "alt": "Besouro preto sobre um tronco com musgo, em tons de verde e preto.",
           "label": "Coleoptera Identifier · Capa Editorial",
           "caption": "Fotografia de besouro tratada em verde e preto."
         },
@@ -298,19 +298,9 @@
           "content": "cases/mondo-send/context.md"
         },
         {
-          "id": "challenge",
-          "title": "Desafio",
-          "content": "cases/mondo-send/challenge.md"
-        },
-        {
-          "id": "decision",
-          "title": "Decisões",
-          "content": "cases/mondo-send/decision.md"
-        },
-        {
-          "id": "result",
-          "title": "Resultado",
-          "content": "cases/mondo-send/result.md"
+          "id": "how-it-works",
+          "title": "Como funciona",
+          "content": "cases/mondo-send/how-it-works.md"
         }
       ]
     },
@@ -325,7 +315,7 @@
         {
           "id": "cover",
           "src": "/projects/covers/mondo-send.webp",
-          "alt": "Cartas e envelopes postais espalhados, em tons de azul e preto com dithering Bayer.",
+          "alt": "Cartas e envelopes postais espalhados, em tons de azul e preto.",
           "label": "Mondó · Capa editorial",
           "caption": "Composição de cartas e envelopes tratada em azul e preto."
         },
@@ -451,7 +441,7 @@
         {
           "id": "editorial-cover",
           "src": "/projects/covers/timbre-palette.webp",
-          "alt": "Capa de um disco de Jorge Ben ao lado de um toca-discos, em rosa e preto com dithering Bayer.",
+          "alt": "Capa de um disco de Jorge Ben ao lado de um toca-discos, em rosa e preto.",
           "label": "Timbre Palette · Capa editorial",
           "caption": "Capa de disco e toca-discos tratados em rosa e preto."
         },
@@ -545,7 +535,7 @@
         {
           "id": "jaci-moon-cover",
           "src": "/projects/covers/jaci-ui.webp",
-          "alt": "Campo de pequenas flores sobre folhagem, em tons de verde e preto com dithering Bayer.",
+          "alt": "Campo de pequenas flores sobre folhagem, em tons de verde e preto.",
           "label": "Jaci UI · Capa editorial",
           "caption": "Campo de flores e folhagem tratado em verde e preto."
         },
