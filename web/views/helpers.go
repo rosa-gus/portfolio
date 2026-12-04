@@ -191,6 +191,39 @@ func projectFolioMeta(project portfolio.Project) string {
 	return strings.ToUpper(strings.Join(parts, " / "))
 }
 
+type projectPageSection struct {
+	id    string
+	title string
+	body  templ.Component
+}
+
+func projectPageSections(project portfolio.Project, basePath string) []projectPageSection {
+	sections := make([]projectPageSection, 0, len(project.CaseStudy.Sections)+2)
+	for _, section := range project.CaseStudy.Sections {
+		sections = append(sections, projectPageSection{
+			id:    section.ID,
+			title: section.Title,
+			body:  ProjectNoteProse(section.Content, basePath),
+		})
+	}
+	if len(project.Media.Items) > 0 {
+		sections = append(sections, projectPageSection{
+			id:    "gallery",
+			title: "Galeria",
+			body:  ProjectNoteGallery(project, basePath),
+		})
+	}
+	return append(sections, projectPageSection{
+		id:    "practice",
+		title: "Ficha técnica",
+		body:  ProjectNoteFacts(project, basePath),
+	})
+}
+
+func projectSectionNumber(position int) string {
+	return fmt.Sprintf("%02d", position+1)
+}
+
 func archiveImageLoading(initial bool) string {
 	if initial {
 		return "eager"
@@ -267,6 +300,20 @@ func socialImageURL(publicURL string) string {
 	return publicURL + "/og-image.png"
 }
 
+func projectSocialImageURL(publicURL string, project portfolio.Project) string {
+	if len(project.Media.Items) == 0 || project.Media.Items[0].Src == "" {
+		return socialImageURL(publicURL)
+	}
+	return strings.TrimRight(publicURL, "/") + "/" + strings.TrimLeft(project.Media.Items[0].Src, "/")
+}
+
+func projectSocialImageAlt(profile portfolio.ProfileContent, project portfolio.Project) string {
+	if len(project.Media.Items) > 0 && project.Media.Items[0].Alt != "" {
+		return project.Media.Items[0].Alt
+	}
+	return profile.SEO.SocialImageAlt
+}
+
 func availabilityLabel(profile portfolio.ProfileContent) string {
 	if !profile.Introduction.ShowAvailability {
 		return ""
@@ -278,21 +325,21 @@ func siteMetadataTitle(profile portfolio.ProfileContent) string {
 	return profile.SEO.Title
 }
 
-func projectMetadataTitle(profile portfolio.ProfileContent, project portfolio.Project) string {
-	return project.Title + " / " + siteMetadataTitle(profile)
+func projectMetadataTitle(project portfolio.Project) string {
+	return project.Title + " / rosa gus"
 }
 
-func projectMetadataDescription(profile portfolio.ProfileContent, project portfolio.Project) string {
-	description := strings.TrimSpace(project.Summary)
+func projectMetadataDescription(project portfolio.Project) string {
+	description := strings.TrimSpace(project.BriefDescription)
 	if description == "" {
-		description = strings.TrimSpace(project.BriefDescription)
+		description = strings.TrimSpace(project.Summary)
 	}
 	if description == "" {
 		description = project.Title + "."
 	} else if !strings.ContainsAny(description[len(description)-1:], ".!?") {
 		description += "."
 	}
-	return description + " Projeto de " + profile.Identity.Name + ", " + profile.Identity.ProfessionalTitle + "."
+	return description
 }
 
 func externalURL(rawURL string) templ.SafeURL {
