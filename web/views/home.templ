@@ -150,7 +150,7 @@ publicURL string) {
 								<dt>Versão</dt>
 								<dd>{ profile.About.Media.Version }</dd>
 								if profile.About.Media.Author != "" {
-								<dt>Autor</dt>
+								<dt>Fotógrafo</dt>
 								<dd>
 									<a href={ externalURL(profile.About.Media.AuthorURL) } target="_blank"
 										rel="noreferrer">{ profile.About.Media.Author }</a>
@@ -217,8 +217,7 @@ publicURL string) {
 						<p class="contact-panel__status meta-text" id="contact-copy-status" data-contact-copy-status
 							aria-live="polite"></p>
 					</div>
-					if profile.Contact.GitHubURL != "" || profile.Contact.LinkedInURL != "" || profile.Contact.SourceURL
-					!= "" {
+					if profile.Contact.GitHubURL != "" || profile.Contact.LinkedInURL != "" || profile.Contact.SourceURL != "" {
 					<nav class="contact-panel__channels meta-text" aria-label="Outros canais de contato">
 						if profile.Contact.GitHubURL != "" {
 						<a href={ externalURL(profile.Contact.GitHubURL) } target="_blank" rel="me noreferrer">
