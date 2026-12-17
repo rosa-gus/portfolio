@@ -35,7 +35,7 @@ func TestRenderMarkdownContentAndLinkPolicy(t *testing.T) {
 	assertContains(t, html, `href="/portfolio/case/example"`)
 	assertContains(t, html, `href="#detail"`)
 	assertContains(t, html, `href="https://example.com/docs" target="_blank" rel="noreferrer noopener"`)
-	assertContains(t, html, `class="project-content__external-marker"`)
+	assertContains(t, html, `<span class="project-content__external-marker" aria-hidden="true"> <span class="ui-arrow ui-arrow--redirect">↑</span></span>`)
 	assertContains(t, html, `class="visually-hidden"`)
 	assertContains(t, html, `href="mailto:hello@example.com"`)
 	assertContains(t, html, `dangerous`)

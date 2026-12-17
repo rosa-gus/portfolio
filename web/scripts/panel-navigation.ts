@@ -80,10 +80,7 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
         entering ? [displaced, resting] : [resting, displaced],
         {
           duration: entering ? motion.enterDuration : motion.exitDuration,
-          delay:
-            entering && !target.classList.contains("editorial-heading")
-              ? motion.contentDelay
-              : 0,
+          delay: entering ? motion.contentDelay : 0,
           easing: motion.easing,
           fill: "both",
         },
@@ -97,6 +94,8 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
   };
 
   const commit = (selected: HTMLElement, updateHistory: boolean) => {
+    const movingBetweenHomeAndAnotherSection =
+      selected !== active && (selected.id === "home" || active.id === "home");
     panels.forEach((panel) => {
       panel.hidden = panel !== selected;
       panel.inert = false;
@@ -117,6 +116,9 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
     if (pageTitle)
       pageTitle.textContent = selected.dataset.panelTitle ?? "Portfólio";
     if (updateHistory) history.replaceState(history.state, "", `#${selected.id}`);
+    if (movingBetweenHomeAndAnotherSection) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
     onChange(selected.id);
   };
 

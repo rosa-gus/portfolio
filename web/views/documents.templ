@@ -7,9 +7,8 @@ import (
 )
 
 templ DocumentIcon(kind portfolio.DocumentKind) {
-<span class="project-archive__item-icon document-icon document-fold" data-document-kind={ string(kind) }
+<span class={ "project-archive__item-icon document-icon", templ.KV("document-fold", kind == portfolio.DocumentNote) } data-document-kind={ string(kind) }
 	aria-hidden="true">
-	<span class="document-icon__format">md</span>
 	<span class="document-icon__lines"><i></i><i></i><i></i></span>
 </span>
 }
@@ -67,7 +66,7 @@ templ ArticlePage(profile portfolio.ProfileContent, document portfolio.Document,
 <body>
 	<div class="article-page">
 		<header class="project-page__header">
-			<a class="article-page__back" data-documents-back href={ siteURL(basePath, "/#case") }>[VOLTAR AOS DOCUMENTOS]</a>
+			<a class="article-page__back" data-documents-back href={ siteURL(basePath, "/#case") }>Voltar ao acervo</a>
 			@themeToggle()
 		</header>
 		<main class="article-page__content" id="content">

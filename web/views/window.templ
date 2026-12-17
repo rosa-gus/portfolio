@@ -82,7 +82,7 @@ templ windowFrame(options WindowOptions, slots WindowSlots) {
 			if slots.Information != nil {
 				<div class="window__information meta-text">@slots.Information</div>
 			}
-			<button class="window__close" type="button" data-window-close { options.CloseAttributes... }>[FECHAR]</button>
+			<button class="window__close" type="button" data-window-close { options.CloseAttributes... }>Fechar</button>
 		</header>
 		<div class="window__body" data-window-body>
 			{ children... }

@@ -24,9 +24,8 @@ export const initializePanelSwipe = ({ stage, panels, navigate }: SwipeOptions) 
     timer = 0;
     if (previewLink) {
       previewLink.classList.remove("is-swipe-target");
-      previewLink.style.removeProperty("--command-swipe-fill");
+      previewLink.style.removeProperty("--command-swipe-progress");
       previewLink.style.removeProperty("--command-swipe-duration");
-      previewLink.style.removeProperty("--command-swipe-text");
       previewLink = undefined;
     }
     if (preview) {
@@ -83,7 +82,7 @@ export const initializePanelSwipe = ({ stage, panels, navigate }: SwipeOptions) 
     const width = stage.clientWidth;
     stage.style.setProperty("--home-swipe-offset", `${Math.max(-width, Math.min(width, x))}px`);
     stage.style.setProperty("--home-swipe-progress", String(Math.min(1, Math.abs(x) / width)));
-    previewLink?.style.setProperty("--command-swipe-fill", `${Math.min(1, Math.abs(x) / width) * 18}%`);
+    previewLink?.style.setProperty("--command-swipe-progress", `${Math.min(1, Math.abs(x) / width) * 100}%`);
   };
 
   stage.addEventListener("touchstart", (event) => {
@@ -146,8 +145,7 @@ export const initializePanelSwipe = ({ stage, panels, navigate }: SwipeOptions) 
     const next = preview.next;
     stage.style.setProperty("--home-swipe-duration", `${duration}ms`);
     previewLink?.style.setProperty("--command-swipe-duration", `${duration}ms`);
-    previewLink?.style.setProperty("--command-swipe-fill", complete ? "100%" : "0%");
-    previewLink?.style.setProperty("--command-swipe-text", complete ? "var(--color-text-active)" : "var(--color-text-primary)");
+    previewLink?.style.setProperty("--command-swipe-progress", complete ? "100%" : "0%");
     stage.classList.add("is-home-swipe-settling");
     stage.style.setProperty("--home-swipe-offset", complete ? `${-preview.direction * width}px` : "0px");
     stage.style.setProperty("--home-swipe-progress", complete ? "1" : "0");

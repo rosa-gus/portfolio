@@ -5,9 +5,6 @@
   min-height: 3.4rem;
   padding: 0 var(--page-gutter);
   border-bottom: 1px solid var(--color-border-subtle);
-  font: 500 0.68rem/1 var(--font-mono);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 .project-page__header nav,
@@ -31,11 +28,15 @@
 
 .project-page {
   --project-header-height: 3.4rem;
-  --project-anchor-offset: 2.5rem;
+  --project-anchor-offset: calc(var(--project-header-height) + 2.5rem);
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   height: 100dvh;
   overflow: clip;
+}
+
+.project-page > :is(.project-page__header, main) {
+  grid-area: 1 / 1;
 }
 
 .project-page main {
@@ -54,11 +55,16 @@
   background: var(--color-surface-canvas);
 }
 
+.project-page > .project-page__header {
+  align-self: start;
+  background: transparent;
+}
+
 .project-content {
   --project-tone: var(--color-border-strong);
   --project-tone-visible: color-mix(in srgb, var(--project-tone) 72%, var(--color-text-primary));
   --project-note-top: clamp(2.5rem, 6vw, 6rem);
-  padding: var(--project-note-top) var(--page-gutter) 4rem;
+  padding: calc(var(--project-header-height) + var(--project-note-top)) var(--page-gutter) 4rem;
 }
 
 @keyframes project-note-enter {
@@ -123,16 +129,21 @@
   color: var(--color-text-primary);
 }
 
-.project-note__anchor[aria-current="location"] .project-note__number::before {
-  content: "[";
+.project-note__anchor[aria-current="location"] {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
-.project-note__anchor[aria-current="location"] .project-note__number::after {
-  content: "]";
+.project-page .control-text,
+.project-image-viewer .control-text {
+  font: var(--type-font-action);
+  text-transform: none;
+  letter-spacing: normal;
 }
 
 .project-note__number {
   width: 4ch;
+  font: var(--type-font-meta);
   text-align: center;
 }
 
@@ -164,7 +175,8 @@
 }
 
 .project-note__identity h1 {
-  font: 500 clamp(1.2rem, 2vw, 1.65rem)/1.3 var(--font-mono);
+  font: var(--type-font-editorial-title);
+  letter-spacing: -0.01em;
   overflow-wrap: anywhere;
 }
 
@@ -173,8 +185,10 @@
 }
 
 .project-content__standfirst {
-  font: 400 clamp(1.9rem, 3vw, 2.6rem)/1.2 var(--font-serif);
-  letter-spacing: -0.01em;
+  max-width: var(--measure-intro);
+  font-size: var(--type-size-lead);
+  letter-spacing: var(--type-tracking-lead);
+  line-height: var(--type-leading-lead);
 }
 
 .project-note__role {
@@ -193,10 +207,9 @@
 }
 
 .project-note__section-heading {
-  display: flex;
-  align-items: center;
   margin-bottom: 1.75rem;
-  color: var(--color-text-muted);
+  font-size: 1.375rem;
+  font-weight: 550;
 }
 
 .project-content__prose {
@@ -373,9 +386,7 @@
   gap: 0.75rem;
   min-height: 0;
   padding: 0 0.85rem 0.85rem;
-  font: 500 0.65rem/1.2 var(--font-mono);
-  letter-spacing: 0.055em;
-  text-transform: uppercase;
+  font: var(--type-font-action);
 }
 
 .project-gallery__controls > div {
@@ -410,18 +421,18 @@
 
 @media (max-width: 1200px) {
   .project-page {
-    --project-anchor-offset: calc(var(--project-index-height, 7rem) + 1.5rem);
+    --project-anchor-offset: calc(var(--project-header-height) + var(--project-index-height, 7rem) + 1.5rem);
   }
 
   .project-content {
-    padding-top: 0;
+    padding-top: var(--project-header-height);
   }
 
   .project-note__index {
     position: sticky;
     order: -1;
     z-index: 2;
-    top: 0;
+    top: var(--project-header-height);
     left: auto;
     width: 100%;
     padding-block: 0.75rem;
@@ -460,6 +471,24 @@
     min-height: 100dvh;
     height: auto;
     overflow: visible;
+  }
+
+  .project-page > .project-page__header::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 -1.75rem;
+    background: linear-gradient(
+      to bottom,
+      var(--color-surface-canvas) 0%,
+      color-mix(in srgb, var(--color-surface-canvas) 78%, transparent) 42%,
+      transparent 100%
+    );
+    pointer-events: none;
+    content: "";
+  }
+
+  .project-content {
+    padding-top: 0;
   }
 
   .project-page main > .scroll-area,
@@ -612,9 +641,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 1.5rem 1rem;
   align-items: center;
-  font: var(--type-font-meta);
-  letter-spacing: var(--type-tracking-meta);
-  text-transform: uppercase;
+  font: var(--type-font-action);
 }
 
 .project-image-viewer__header > .meta-text {

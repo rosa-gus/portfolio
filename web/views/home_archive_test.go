@@ -55,6 +55,7 @@ func TestHomeRendersProjectArchive(t *testing.T) {
 	}
 
 	html := output.String()
+	assertContains(t, html, `id="projects-title" data-archive-complaint-trigger>Acervo</h2>`)
 	assertContains(t, html, `data-archive-folder="interfaces"`)
 	assertContains(t, html, `aria-label="Documentos do portfólio"`)
 	assertContains(t, html, `data-scroll-area-viewport`)
@@ -92,7 +93,7 @@ func TestHomeArchiveUsesCatalogOrderAndOnlyVisiblePopups(t *testing.T) {
 		t.Fatal(err)
 	}
 	html := output.String()
-	assertContains(t, html, `3 ITENS`)
+	assertContains(t, html, `3 itens`)
 	assertContains(t, html, `project-archive--empty-cases`)
 	assertContains(t, html, `href="/portfolio/article/article"`)
 	assertContains(t, html, `data-document-note="visible"`)
@@ -118,7 +119,7 @@ func TestHomeArchiveRendersEnabledAppAndEmptyCollection(t *testing.T) {
 	if err := Home(portfolio.ProfileContent{}, nil, archive, "", "https://example.com").Render(context.Background(), &output); err != nil {
 		t.Fatal(err)
 	}
-	assertContains(t, output.String(), `2 ITENS`)
+	assertContains(t, output.String(), `2 itens`)
 	assertContains(t, output.String(), `disabled aria-expanded="false"`)
 	assertContains(t, output.String(), `id="snake-game"`)
 }

@@ -193,8 +193,8 @@ Add optional `relations` to an entry in `projects.json`:
 ```
 
 `ref` is the destination project's slug; its title is resolved automatically.
-The first relation appears beside the technologies in the featured card, truncating
-on narrow screens without adding a row. Hovering or focusing shows the full relation.
+The first relation appears below the project links in the featured card. Long titles
+truncate to fit the text column. Hovering or focusing shows the full relation.
 Clicking selects the related project's card; the link also has its case URL as a
 fallback. The relation arrow is the literal `↳` glyph, using the existing `ui-arrow` class
 for IBM Plex Mono and text presentation, without rotation.

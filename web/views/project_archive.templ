@@ -8,17 +8,21 @@ import (
 templ ProjectArchive(archive portfolio.Archive, basePath string) {
 	<div class={ templ.KV("project-archive", true), templ.KV("project-archive--empty-cases", len(archive.Projects) == 0) } data-project-archive aria-label="Arquivo de projetos">
 		<div class="project-archive__workspace">
-			<div class="project-archive__toolbar">
-				<p class="project-archive__document-count">
-					<span data-archive-complaint-trigger>/ DOCUMENTOS</span><span
-	class="inline-divider"
-	aria-hidden="true"
-></span><span>{ fmt.Sprintf("%d ITENS", len(archive.Items)) }</span>
-				</p>
-				<button class="text-action" type="button" data-archive-reset hidden>[REORGANIZAR]</button>
-			</div>
+			<header class="project-archive__toolbar">
+				<div class="project-archive__heading">
+					<h2 class="project-archive__title" id="projects-title" data-archive-complaint-trigger>Acervo</h2>
+					<p class="project-archive__document-count">
+						if len(archive.Items) == 1 {
+							1 item
+						} else {
+							{ fmt.Sprintf("%d itens", len(archive.Items)) }
+						}
+					</p>
+				</div>
+				<button class="text-action" type="button" data-archive-reset hidden>Reorganizar</button>
+			</header>
 			@ScrollArea("Documentos do portfólio", "vertical") {
-				<div class="project-archive__surface" data-archive-surface role="group" aria-label="Coleções, projetos e links">
+				<div class="project-archive__surface" data-archive-surface role="group" aria-label="Itens do acervo">
 					for _, item := range archive.Items {
 						@ArchiveItem(item, basePath)
 					}

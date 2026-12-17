@@ -102,17 +102,6 @@ func projectArchiveImages(project portfolio.Project) []portfolio.ProjectImage {
 	return images
 }
 
-func featuredTechnologyLabel(technology string) string {
-	labels := map[string]string{
-		"Cloudflare Workers": "Workers",
-		"TypeScript":         "TS",
-	}
-	if label, ok := labels[technology]; ok {
-		return label
-	}
-	return technology
-}
-
 func imageDimension(value int) string {
 	return strconv.Itoa(value)
 }
@@ -148,10 +137,6 @@ func projectFolioGlyphRows(project portfolio.Project) []string {
 
 func folioGlyphRows(identifier string) []string {
 	return folioGlyphRowsWithLengths(identifier, []int{1, 3, 5, 7, 5, 3, 1})
-}
-
-func projectCompactFolioGlyphRows(project portfolio.Project) []string {
-	return folioGlyphRowsWithLengths(projectFolioID(project), []int{1, 3, 5, 3, 1})
 }
 
 func folioGlyphRowsWithLengths(identifier string, rowLengths []int) []string {
@@ -370,13 +355,6 @@ func projectEvidence(projects []portfolio.Project, slugs []string) []portfolio.P
 		}
 	}
 	return evidence
-}
-
-func careerEntryRange(total int) string {
-	if total <= 0 {
-		return "00"
-	}
-	return fmt.Sprintf("01—%02d", total)
 }
 
 func careerCapabilities(projects []portfolio.Project) []string {

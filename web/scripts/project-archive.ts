@@ -33,7 +33,7 @@ export const initializeProjectArchive = () => {
   const count = floating?.querySelector<HTMLElement>("[data-archive-floating-count]");
   const announcement = archive?.querySelector<HTMLElement>("[data-archive-announcement]");
   if (!archive || !floating || !surface || !viewport || !caseArea || !dismiss || !reset || !closeButton || !title || !count) {
-    return { close: (_restoreFocus = true, _immediate = false) => {} };
+    return { close: (_restoreFocus = true, _immediate = false) => {}, onShow: () => {} };
   }
 
   const cases = Array.from(archive.querySelectorAll<HTMLElement>("[data-archive-case]"));
@@ -209,10 +209,10 @@ export const initializeProjectArchive = () => {
     if (filePosition) {
       const total = carousel.slideNodes().length;
       const visible = carousel.slidesInView();
-      const first = String((visible[0] ?? carousel.selectedScrollSnap()) + 1).padStart(2, "0");
-      const last = String((visible.at(-1) ?? carousel.selectedScrollSnap()) + 1).padStart(2, "0");
+      const first = (visible[0] ?? carousel.selectedScrollSnap()) + 1;
+      const last = (visible.at(-1) ?? carousel.selectedScrollSnap()) + 1;
       const range = first === last ? first : `${first}–${last}`;
-      filePosition.textContent = `${range} / ${String(total).padStart(2, "0")} ${total === 1 ? "FICHA" : "FICHAS"}`;
+      filePosition.textContent = `${range} de ${total}`;
     }
   };
 
@@ -266,6 +266,9 @@ export const initializeProjectArchive = () => {
     const viewport = root?.querySelector<HTMLElement>(
       "[data-archive-carousel-viewport]",
     );
+    const caption = root?.querySelector<HTMLElement>(
+      "[data-archive-carousel-caption]",
+    );
     const slides = Array.from(
       viewport?.querySelectorAll<HTMLElement>(
         ".project-archive__case-cover-slide",
@@ -307,6 +310,10 @@ export const initializeProjectArchive = () => {
         slide.setAttribute("aria-hidden", String(!active));
         slide.inert = !active;
       });
+      const label = slides[selectedIndex]?.dataset.archiveCarouselLabel;
+      if (caption && label && caption.textContent !== label) {
+        caption.textContent = label;
+      }
       if (previousButton) previousButton.disabled = !carousel.canScrollPrev();
       if (nextButton) nextButton.disabled = !carousel.canScrollNext();
     };
@@ -390,8 +397,8 @@ export const initializeProjectArchive = () => {
     activeGroup = group;
     source.setAttribute("aria-expanded", "true");
     groups.forEach((item) => { item.hidden = item !== group; });
-    title.textContent = `${source.dataset.folderSymbol ?? "+"} ${source.dataset.folderLabel ?? "COLEÇÃO"}`;
-    count.textContent = `${String(files.length).padStart(2, "0")} CASE`;
+    title.textContent = source.dataset.folderLabel ?? "Coleção";
+    count.textContent = `${files.length} ${files.length === 1 ? "projeto" : "projetos"}`;
     floating.setAttribute("aria-label", `Coleção ${source.dataset.folderLabel ?? ""}`);
     floating.hidden = false;
     floating.inert = false;
@@ -575,7 +582,10 @@ export const initializeProjectArchive = () => {
     fileCarousels.forEach((carousel) => carousel.reInit({ duration: reducedMotion.matches ? 0 : 24 }));
   });
 
-  window.addEventListener("pagehide", saveArchiveState);
+  let restoreScroll: (() => void) | undefined;
+  window.addEventListener("pagehide", () => {
+    if (!archive.closest("[hidden]")) saveArchiveState();
+  });
   try {
     const saved = JSON.parse(migrateStorageValue(sessionStorage, stateKey, legacyStateKey) ?? "null") as {
       version?: number;
@@ -597,18 +607,23 @@ export const initializeProjectArchive = () => {
       });
       if (saved.selected) selectProject(saved.selected);
       updateResetVisibility();
-      window.requestAnimationFrame(() => {
-        if (archive.closest("[hidden]")) return;
+      restoreScroll = () => {
         if (Number.isFinite(saved.surfaceScroll)) viewport.scrollTop = Math.max(0, saved.surfaceScroll ?? 0);
         const panel = archive.closest<HTMLElement>(".projects-panel");
         if (panel && Number.isFinite(saved.panelScroll)) panel.scrollTop = Math.max(0, saved.panelScroll ?? 0);
         if (Number.isFinite(saved.pageScroll)) window.scrollTo({ top: Math.max(0, saved.pageScroll ?? 0), behavior: "instant" });
-        constrainItems();
-      });
+      };
     }
   } catch {
     // Ignore unavailable storage and old or malformed layouts.
   }
 
-  return { close };
+  return {
+    close,
+    onShow() {
+      restoreScroll?.();
+      restoreScroll = undefined;
+      constrainItems();
+    },
+  };
 };

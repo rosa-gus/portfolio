@@ -64,6 +64,12 @@ func newHandler(publicURL string) http.Handler {
 	mux.HandleFunc("GET /about.jpeg", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, web.Static(), "about.jpeg")
 	})
+	mux.HandleFunc("GET /cerejeira-light.png", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFileFS(w, r, web.Static(), "cerejeira-light.png")
+	})
+	mux.HandleFunc("GET /cerejeira-dark.png", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFileFS(w, r, web.Static(), "cerejeira-dark.png")
+	})
 	mux.HandleFunc("GET /about-reticula.webm", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, web.Static(), "about-reticula.webm")
 	})

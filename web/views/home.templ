@@ -38,20 +38,17 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 			<div class="site-shell">
 				<header class="masthead">
 					<a class="identity" href={ siteURL(basePath, "/") } aria-label={ "Página inicial de " + profile.Identity.DisplayName }>
-						<span class="identity__mark" aria-hidden="true">
-							<img class="identity__mark-image identity__mark-image--light" src={ siteURL(basePath, "/favicon/favicon-32x32.png") } width="32" height="32" alt=""/>
-							<img class="identity__mark-image identity__mark-image--dark" src={ siteURL(basePath, "/favicon/dark/favicon-32x32.png") } width="32" height="32" alt=""/>
-						</span>
+						@identityMark(basePath)
 						<span>{ profile.Identity.DisplayName }</span>
 					</a>
-					<p class="masthead__role" data-page-title aria-live="polite">{ availabilityLabel(profile) }</p>
+					<p class="masthead__role" data-page-title aria-live="polite"></p>
 					<div class="masthead__actions">
 						@themeToggle()
 					</div>
 				</header>
 				<main class="stage" id="content">
-					<section class="content-panel projects-panel is-current" id="case" data-panel data-panel-title={ availabilityLabel(profile) } aria-labelledby="projects-title">
-						@EditorialHeading("projects-title", profile.Introduction.Heading, true)
+					@HomePanel(profile, basePath)
+					<section class="content-panel projects-panel" id="case" data-panel data-panel-title={ availabilityLabel(profile) } aria-labelledby="projects-title" hidden>
 						@ProjectArchive(archive, basePath)
 					</section>
 					<section
@@ -66,11 +63,6 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 							<div class="career-record">
 								<header class="career-record__header">
 									<h2 class="career-record__title" id="career-title">{ profile.Career.Heading }</h2>
-									<span class="career-record__rule meta-text" data-text-leader="-" aria-hidden="true">-</span>
-									<div class="career-record__index meta-text">
-										<p>/ Percurso selecionado</p>
-										<p>{ careerEntryRange(len(profile.Career.Entries)) }</p>
-									</div>
 								</header>
 								<ol class="career-record__list">
 									for _, entry := range profile.Career.Entries {
@@ -78,9 +70,9 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 											<p class="career-entry__period meta-text">{ entry.Period }</p>
 											<article class="career-entry__body">
 												<h3>{ entry.Title }</h3>
-												<p class="career-entry__context meta-text">{ entry.Context }</p>
+												<p class="career-entry__context">{ entry.Context }</p>
 												<p class="career-entry__description">{ entry.Description }</p>
-												<div class="career-entry__meta meta-text">
+												<div class="career-entry__meta">
 													<p>{ entry.DetailLabel }</p>
 													if len(entry.EvidenceSlugs) > 0 {
 														<div class="evidence-links">
@@ -101,7 +93,7 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 										</li>
 									}
 								</ol>
-								<footer class="career-record__practice meta-text">
+								<footer class="career-record__practice">
 									<p>Prática</p>
 									<p class="career-capabilities">
 										for _, capability := range careerCapabilities(projects) {
@@ -141,19 +133,18 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 							</video>
 						</div>
 						<div class="about-panel__controls" role="group" aria-labelledby="about-study-title">
-							<span class="about-panel__study-title meta-text" id="about-study-title">{ profile.About.Media.Label }{ " / " }{ profile.About.Media.Name }</span>
+							<p class="about-panel__study-index meta-text">{ profile.About.Media.Label }</p>
+							<p class="about-panel__study-title" id="about-study-title">{ profile.About.Media.Name }</p>
+							<button
+								class="about-panel__play"
+								data-about-play
+								type="button"
+								aria-label="Reproduzir o vídeo-ensaio desde o início"
+							>
+								Reproduzir
+							</button>
 							<details class="about-study">
-								<summary class="about-study__summary">
-									<span class="about-study__toggle">
-										<span
-											class="about-study__plus"
-											aria-hidden="true"
-										>+</span><span
-	class="about-study__minus"
-	aria-hidden="true"
->−</span>{ " DETALHES" }
-									</span>
-								</summary>
+								<summary class="about-study__summary">Detalhes <span class="about-study__chevron" aria-hidden="true"></span></summary>
 								<div class="about-study__body">
 									<p class="about-study__description">{ profile.About.Media.Summary }</p>
 									<dl class="about-study__metadata">
@@ -180,41 +171,31 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 											target="_blank"
 											rel="noreferrer"
 										>
-											[EXPLORAR <span
+											Explorar <span
 	class="ui-arrow ui-arrow--redirect"
 	aria-hidden="true"
->↑</span>]
+>↑</span>
 										</a>
 										<a
 											href={ externalURL(profile.About.Media.SourceURL) }
 											target="_blank"
 											rel="noreferrer"
 										>
-											[CÓDIGO-FONTE <span
+											Código-fonte <span
 	class="ui-arrow ui-arrow--redirect"
 	aria-hidden="true"
->↑</span>]
+>↑</span>
 										</a>
 									</nav>
 								</div>
 							</details>
-							<button
-								class="about-panel__play"
-								data-about-play
-								type="button"
-								aria-label="Reproduzir o vídeo ensaio desde o início"
-								aria-pressed="false"
-							>
-								[ ]
-								REPRODUZIR
-							</button>
 						</div>
 						<div class="about-panel__copy">
 							<header class="about-panel__intro">
 								<p class="about-panel__byline">
 									<span class="about-panel__name">{ profile.Identity.Name }</span>
 									<span class="about-panel__profession">{ profile.Identity.Profession }</span>
-									<a class="about-panel__contact control-text" data-panel-target="contact" href="#contact">[ENTRAR EM CONTATO]</a>
+									<a class="about-panel__contact" data-panel-target="contact" href="#contact">Entrar em contato <span class="ui-arrow ui-arrow--right" aria-hidden="true">↑</span></a>
 								</p>
 								<h2 class="about-panel__title" id="about-title">{ profile.About.Heading }</h2>
 								if profile.About.Lead != "" {
@@ -241,7 +222,6 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 						<div class="contact-panel__media" data-panel-background aria-hidden="true"></div>
 						<div class="contact-panel__body">
 							<header class="contact-panel__heading">
-								<p class="contact-panel__correspondence meta-text">/ Correspondência</p>
 								<h2 class="contact-panel__title" id="contact-title">{ profile.Contact.Heading }</h2>
 								<p class="contact-panel__intro">{ profile.Contact.Introduction }</p>
 							</header>
@@ -251,17 +231,17 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 										{
 								profile.Contact.Email }
 									</a>
-									<button class="contact-panel__copy" type="button" data-contact-copy data-copy-value={ profile.Contact.Email } aria-describedby="contact-copy-status" hidden>[COPIAR]</button>
+									<button class="contact-panel__copy" type="button" data-contact-copy data-copy-value={ profile.Contact.Email } aria-describedby="contact-copy-status" hidden>Copiar</button>
 								</div>
 								<p
-									class="contact-panel__status meta-text"
+									class="contact-panel__status"
 									id="contact-copy-status"
 									data-contact-copy-status
 									aria-live="polite"
 								></p>
 							</div>
 							if profile.Contact.GitHubURL != "" || profile.Contact.LinkedInURL != "" || profile.Contact.SourceURL != "" {
-								<nav class="contact-panel__channels meta-text" aria-label="Outros canais de contato">
+								<nav class="contact-panel__channels" aria-label="Outros canais de contato">
 									if profile.Contact.GitHubURL != "" {
 										<a href={ externalURL(profile.Contact.GitHubURL) } target="_blank" rel="me noreferrer">
 											GitHub
@@ -288,7 +268,7 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 									}
 								</nav>
 							}
-							<p class="contact-panel__signature meta-text">
+							<p class="contact-panel__signature">
 								assino como <span class="contact-panel__name-accent">rosa</span>{ " gus ou luis gustavo r.c." }
 							</p>
 						</div>
@@ -297,7 +277,8 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 				@DocumentNotes(archive.Documents, basePath)
 				@AppWindows(archive, basePath, profile.Contact.SourceURL)
 				<nav class="command-bar" aria-label="Seções principais">
-					<a class="is-current" data-panel-target="case" href="#case" aria-current="page">Cases</a>
+					<a class="is-current" data-panel-target="home" href="#home" aria-current="page">Home</a>
+					<a data-panel-target="case" href="#case">Acervo</a>
 					<a data-panel-target="career" href="#career">Carreira</a>
 					<a data-panel-target="about" href="#about">Sobre</a>
 					<a data-panel-target="contact" href="#contact">Contato</a>

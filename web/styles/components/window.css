@@ -130,6 +130,12 @@
   font: var(--type-font-control-compact);
   color: var(--color-text-primary);
 }
+.window .window__close,
+.window--inline .window__command-bar button,
+.window--inline[data-window-decoration="tab"] > .window__title {
+  font: var(--type-font-action);
+}
+
 .window :is(.window__close, .window__command-bar button):not(:disabled):hover {
   text-decoration: underline;
   text-underline-offset: 0.2em;

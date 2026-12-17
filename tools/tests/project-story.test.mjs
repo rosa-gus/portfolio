@@ -13,13 +13,13 @@ const createNote = ({ mobile = false, hash = "" } = {}) => {
   const frames = [];
   const viewport = Object.assign(new EventTarget(), {
     scrollTop: 0, clientHeight: 900, scrollHeight: 2400,
-    getBoundingClientRect: () => ({ top: 54 }),
+    getBoundingClientRect: () => ({ top: 0 }),
     scrollTo({ top }) { this.scrollTop = top; },
   });
   const sections = ["context", "practice"].map((key, index) => ({
     id: `project-demo-${key}`,
     dataset: { projectSection: key },
-    getBoundingClientRect: () => ({ top: 54 + index * 1900 - viewport.scrollTop }),
+    getBoundingClientRect: () => ({ top: 350 + index * 1900 - viewport.scrollTop }),
     focus(options) { this.focusOptions = options; },
   }));
   const links = sections.map((section) => Object.assign(new EventTarget(), {
@@ -45,13 +45,13 @@ const createNote = ({ mobile = false, hash = "" } = {}) => {
   const scope = {
     window,
     document: { querySelectorAll: () => [story], documentElement: { scrollHeight: 2400 } },
-    getComputedStyle: () => ({ scrollMarginTop: "40px" }),
+    getComputedStyle: () => ({ scrollMarginTop: "94px" }),
     ResizeObserver: class { observe() {} },
   };
   runInNewContext(source, scope);
   scope.initializeProjectStories();
   return {
-    links, sections, viewport, window,
+    links, sections, viewport, window, header: box,
     flush() { const pending = frames.splice(0); pending.forEach((callback) => callback()); },
   };
 };
@@ -72,7 +72,8 @@ test("last-section navigation moves only the desktop reading viewport and clamps
   note.flush();
   assert.equal(note.links[1].attributes.get("aria-current"), "location");
   click(note.links[0]);
-  assert.equal(note.viewport.scrollTop, 0);
+  assert.equal(note.viewport.scrollTop, 256);
+  assert.equal(note.sections[0].getBoundingClientRect().top, note.header.getBoundingClientRect().height + 40);
 });
 
 test("desktop deep links and history navigation restore the reading viewport", () => {
@@ -80,7 +81,7 @@ test("desktop deep links and history navigation restore the reading viewport", (
   assert.equal(note.viewport.scrollTop, 1500);
   note.window.location.hash = "#project-demo-context";
   note.window.dispatchEvent(new Event("popstate"));
-  assert.equal(note.viewport.scrollTop, 0);
+  assert.equal(note.viewport.scrollTop, 256);
 });
 
 test("mobile and modified clicks preserve native anchor behavior", () => {

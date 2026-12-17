@@ -8,15 +8,13 @@ templ ProjectNoteLink(slug string, key string, number string, label string) {
 	</a>
 }
 
-templ ProjectNoteHeading(slug string, key string, number string, label string) {
-	<h2 class="project-note__section-heading meta-text" id={ "project-" + slug + "-" + key + "-heading" }>
-		<span>{ number }</span><span class="inline-divider" aria-hidden="true"></span><span>{ label }</span>
-	</h2>
+templ ProjectNoteHeading(slug string, key string, label string) {
+	<h2 class="project-note__section-heading" id={ "project-" + slug + "-" + key + "-heading" }>{ label }</h2>
 }
 
-templ ProjectNoteSection(slug string, key string, number string, label string, content portfolio.MarkdownDocument, basePath string) {
+templ ProjectNoteSection(slug string, key string, label string, content portfolio.MarkdownDocument, basePath string) {
 	<section class="project-note__section" id={ "project-" + slug + "-" + key } data-project-section={ key } aria-labelledby={ "project-" + slug + "-" + key + "-heading" } tabindex="-1">
-		@ProjectNoteHeading(slug, key, number, label)
+		@ProjectNoteHeading(slug, key, label)
 		<div class="project-content__prose">
 			@renderMarkdown(content, basePath)
 		</div>
@@ -28,14 +26,14 @@ templ ProjectContent(project portfolio.Project, basePath string) {
 
 		<div class="project-note">
 			<header class="project-note__opening">
-				<p class="project-note__coordinate meta-text"><span>/ CASE { project.Index }</span><span>{ project.Year }</span></p>
+				<p class="project-note__coordinate meta-text"><span>Projeto { project.Index }</span><span>{ project.Year }</span></p>
 				<div class="project-content__edition-mark" aria-hidden="true">
 					for _, row := range projectFolioGlyphRows(project) {
 						<span>{ row }</span>
 					}
 				</div>
 				<div class="project-note__identity">
-					<h1><span class="visually-hidden">{ project.Title }</span><span aria-hidden="true">{ projectFolioID(project) }</span></h1>
+					<h1>{ project.Title }</h1>
 					<p class="project-note__metadata meta-text">
 						<span>{ projectCategoryLabel(project.Category) }</span><span class="inline-divider" aria-hidden="true"></span><span>{ projectStatusLabel(project.Status) }</span>
 					</p>
@@ -48,23 +46,25 @@ templ ProjectContent(project portfolio.Project, basePath string) {
 			<nav class="project-note__index control-text" aria-label="Índice do estudo de caso">
 				<p class="project-note__index-label">Nesta nota</p>
 				<div class="project-note__index-links">
-					@ProjectNoteLink(project.Slug, "context", "01", "Contexto")
-					@ProjectNoteLink(project.Slug, "challenge", "02", "Desafio")
-					@ProjectNoteLink(project.Slug, "decision", "03", "Decisões")
-					@ProjectNoteLink(project.Slug, "result", "04", "Resultado")
+					@ProjectNoteLink(project.Slug, "context", "1", "Contexto")
+					@ProjectNoteLink(project.Slug, "challenge", "2", "Desafio")
+					@ProjectNoteLink(project.Slug, "decision", "3", "Decisões")
+					@ProjectNoteLink(project.Slug, "result", "4", "Resultado")
+					{{ practiceNumber := "5" }}
 					if len(project.Media.Items) > 0 {
-						@ProjectNoteLink(project.Slug, "gallery", "05", "Galeria")
+						@ProjectNoteLink(project.Slug, "gallery", "5", "Galeria")
+						{{ practiceNumber = "6" }}
 					}
-					@ProjectNoteLink(project.Slug, "practice", "06", "Ficha")
+					@ProjectNoteLink(project.Slug, "practice", practiceNumber, "Ficha")
 				</div>
 			</nav>
-			@ProjectNoteSection(project.Slug, "context", "01", "Contexto", project.CaseStudy.Context, basePath)
-			@ProjectNoteSection(project.Slug, "challenge", "02", "Desafio", project.CaseStudy.Challenge, basePath)
-			@ProjectNoteSection(project.Slug, "decision", "03", "Decisões", project.CaseStudy.Decision, basePath)
-			@ProjectNoteSection(project.Slug, "result", "04", "Resultado", project.CaseStudy.Result, basePath)
+			@ProjectNoteSection(project.Slug, "context", "Contexto", project.CaseStudy.Context, basePath)
+			@ProjectNoteSection(project.Slug, "challenge", "Desafio", project.CaseStudy.Challenge, basePath)
+			@ProjectNoteSection(project.Slug, "decision", "Decisões", project.CaseStudy.Decision, basePath)
+			@ProjectNoteSection(project.Slug, "result", "Resultado", project.CaseStudy.Result, basePath)
 			if len(project.Media.Items) > 0 {
 				<section class="project-note__section" id={ "project-" + project.Slug + "-gallery" } data-project-section="gallery" aria-labelledby={ "project-" + project.Slug + "-gallery-heading" } tabindex="-1">
-					@ProjectNoteHeading(project.Slug, "gallery", "05", "Galeria")
+					@ProjectNoteHeading(project.Slug, "gallery", "Galeria")
 					<div class="project-gallery" data-project-gallery aria-label={ "Galeria de " + project.Title }>
 						<div class="project-gallery__viewport" data-gallery-viewport>
 							<div class="project-gallery__track">
@@ -73,7 +73,7 @@ templ ProjectContent(project portfolio.Project, basePath string) {
 										<div class={ galleryMediaClass(image.Note != "") }>
 											if image.Note != "" {
 												<p class="project-gallery__note" id={ galleryNoteID(project.Slug, image.ID) }>
-													<span>[NOTA]</span> { image.Note }
+													<span>Nota</span> { image.Note }
 												</p>
 											}
 											<div class="project-gallery__image-frame">
@@ -106,16 +106,16 @@ templ ProjectContent(project portfolio.Project, basePath string) {
 								}
 							</span>
 							<div>
-								<button type="button" data-gallery-expand>[AMPLIAR]</button>
-								<button type="button" data-gallery-prev>[ANTERIOR]</button>
-								<button type="button" data-gallery-next>[PRÓXIMA]</button>
+								<button type="button" data-gallery-expand>Ampliar</button>
+								<button type="button" data-gallery-prev>Anterior</button>
+								<button type="button" data-gallery-next>Próxima</button>
 							</div>
 						</div>
 					</div>
 				</section>
 			}
 			<section class="project-note__section" id={ "project-" + project.Slug + "-practice" } data-project-section="practice" aria-labelledby={ "project-" + project.Slug + "-practice-heading" } tabindex="-1">
-				@ProjectNoteHeading(project.Slug, "practice", "06", "Ficha técnica")
+				@ProjectNoteHeading(project.Slug, "practice", "Ficha técnica")
 				<dl class="project-note__facts">
 					<div><dt class="meta-text">Atuação</dt><dd>{ projectRoleLabel(project.Role) }</dd></div>
 					for _, branch := range project.PracticeMap {
@@ -132,12 +132,12 @@ templ ProjectContent(project portfolio.Project, basePath string) {
 						</div>
 					}
 					if project.License.Name != "" {
-						<div><dt class="meta-text">Licença</dt><dd><a href={ externalURL(project.License.URL) } target="_blank" rel="noreferrer noopener">{ project.License.Name } [<span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span>]</a></dd></div>
+						<div><dt class="meta-text">Licença</dt><dd><a href={ externalURL(project.License.URL) } target="_blank" rel="noreferrer noopener">{ project.License.Name } <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span></a></dd></div>
 					}
 					if project.Media.CoverCredit.Name != "" {
 						<div><dt class="meta-text">Fotografia da capa</dt><dd>
 							if project.Media.CoverCredit.AuthorURL != "" {
-								<a href={ externalURL(project.Media.CoverCredit.AuthorURL) } target="_blank" rel="noreferrer noopener">{ project.Media.CoverCredit.Name } [<span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span>]</a>
+								<a href={ externalURL(project.Media.CoverCredit.AuthorURL) } target="_blank" rel="noreferrer noopener">{ project.Media.CoverCredit.Name } <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span></a>
 							} else {
 								{ project.Media.CoverCredit.Name }
 							}
@@ -146,17 +146,17 @@ templ ProjectContent(project portfolio.Project, basePath string) {
 				</dl>
 				<div class="project-note__resources control-text" aria-label="Recursos do projeto">
 					if project.Links.Live != "" {
-						<a href={ externalURL(project.Links.Live) } target="_blank" rel="noreferrer noopener">[VISITAR SITE <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span>]</a>
+						<a href={ externalURL(project.Links.Live) } target="_blank" rel="noreferrer noopener">Visitar site <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span></a>
 					}
 					if project.Links.Repository != "" {
-						<a href={ externalURL(project.Links.Repository) } target="_blank" rel="noreferrer noopener" aria-label={ "Código-fonte: " + repositoryLabel(project.Links.Repository) }>[CÓDIGO-FONTE <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span>]</a>
+						<a href={ externalURL(project.Links.Repository) } target="_blank" rel="noreferrer noopener" aria-label={ "Código-fonte: " + repositoryLabel(project.Links.Repository) }>Código-fonte <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span></a>
 					}
 					if project.Links.Releases != "" {
-						<a href={ externalURL(project.Links.Releases) } target="_blank" rel="noreferrer noopener" aria-label={ "Releases estáveis e experimentais do " + project.Title }>[VERSÕES <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span>]</a>
+						<a href={ externalURL(project.Links.Releases) } target="_blank" rel="noreferrer noopener" aria-label={ "Releases estáveis e experimentais do " + project.Title }>Versões <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span></a>
 					}
 				</div>
 			</section>
-			<footer class="project-note__ending control-text"><a href={ siteURL(basePath, "/#case") }>[VOLTAR AOS CASES]</a></footer>
+			<footer class="project-note__ending control-text"><a href={ siteURL(basePath, "/#case") }>Voltar ao acervo</a></footer>
 		</div>
 	</article>
 }
@@ -166,7 +166,7 @@ templ ProjectImageViewer() {
 		<div class="project-image-viewer__frame">
 			<header class="project-image-viewer__header">
 				<span class="meta-text">/ GALERIA</span>
-				<button type="button" data-project-image-viewer-close>[FECHAR]</button>
+				<button type="button" data-project-image-viewer-close>Fechar</button>
 				<p class="project-image-viewer__identity" aria-live="polite" aria-atomic="true">
 					<span class="project-image-viewer__counter" data-project-image-viewer-counter></span><span class="inline-divider" aria-hidden="true"></span><span id="project-image-viewer-title" data-project-image-viewer-title>Imagem do projeto</span>
 				</p>
@@ -180,8 +180,8 @@ templ ProjectImageViewer() {
 				<p class="project-image-viewer__description" id="project-image-viewer-description" data-project-image-viewer-description></p>
 				<p class="project-image-viewer__note" data-project-image-viewer-note hidden></p>
 				<nav class="project-image-viewer__navigation control-text" aria-label="Navegação da imagem ampliada">
-					<button type="button" data-project-image-viewer-prev>[ANTERIOR]</button>
-					<button type="button" data-project-image-viewer-next>[PRÓXIMA]</button>
+					<button type="button" data-project-image-viewer-prev>Anterior</button>
+					<button type="button" data-project-image-viewer-next>Próxima</button>
 				</nav>
 			</footer>
 		</div>
@@ -224,25 +224,25 @@ templ ProjectPage(profile portfolio.ProfileContent, project portfolio.Project, b
 			<div class="project-page">
 				<header class="project-page__header">
 					<div class="project-page__controls">
-						<a href={ siteURL(basePath, "/#case") }>[VOLTAR]</a>
+						<a href={ siteURL(basePath, "/#case") }>Voltar</a>
 						@themeToggle()
 					</div>
 					<div class="project-page__actions">
 						<nav aria-label="Links do projeto">
 							if project.Links.Live != "" {
 								<a href={ externalURL(project.Links.Live) } target="_blank" rel="noreferrer">
-									SITE [<span
+									Site <span
 	class="ui-arrow ui-arrow--redirect"
 	aria-hidden="true"
->↑</span>]
+>↑</span>
 								</a>
 							}
 							if project.Links.Repository != "" {
 								<a href={ externalURL(project.Links.Repository) } target="_blank" rel="noreferrer">
-									CÓDIGO [<span
+									Código <span
 	class="ui-arrow ui-arrow--redirect"
 	aria-hidden="true"
->↑</span>]
+>↑</span>
 								</a>
 							}
 						</nav>

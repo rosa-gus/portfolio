@@ -7,7 +7,7 @@
   --color-border-subtle: rgba(28, 23, 25, 0.2);
   --color-border-strong: rgba(28, 23, 25, 0.62);
   --color-accent: #100d0e;
-  --color-chrome: rgba(236, 222, 225, 0.92);
+  --color-chrome: light-dark(rgba(236, 222, 225, 0.92), rgba(10, 10, 9, 0.92));
   --color-shadow: rgba(54, 41, 48, 0.16);
   --font-display: "Instrument Sans Variable", "Helvetica Neue", sans-serif;
   --font-serif: "Instrument Serif", Georgia, serif;
@@ -26,6 +26,7 @@
   /* Type roles */
   --type-size-display: clamp(2rem, 4vw, 4.6rem);
   --type-size-section-title: clamp(2.4rem, 5.5vw, 6.5rem);
+  --type-font-editorial-title: 400 clamp(2.25rem, 3.1vw, 3.25rem) / 1.05 var(--font-serif);
   --type-size-body: clamp(1rem, 1.25vw, 1.125rem);
   --type-size-lead: clamp(1.25rem, 1.65vw, 1.5rem);
   --type-size-meta: 0.7rem;
@@ -39,6 +40,7 @@
   --type-tracking-title: -0.025em;
   --type-tracking-meta: 0.055em;
   --type-font-meta: 500 var(--type-size-meta) / 1.45 var(--font-mono);
+  --type-font-action: 550 0.875rem / 1.3 var(--font-display);
   --type-font-control: 500 var(--type-size-meta) / 1.2 var(--font-mono);
   --type-font-control-compact: 500 var(--type-size-control-compact) / 1.3 var(--font-mono);
 
@@ -61,7 +63,8 @@
   --transition-dossier: 700ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root:has(.site-shell.is-about-current) {
   color-scheme: dark;
   --color-surface-canvas: #0a0a09;
   --color-surface-raised: #131311;
@@ -70,8 +73,11 @@
   --color-border-subtle: rgba(233, 233, 229, 0.2);
   --color-border-strong: rgba(233, 233, 229, 0.62);
   --color-accent: #fffefa;
-  --color-chrome: rgba(10, 10, 9, 0.92);
   --color-shadow: rgba(0, 0, 0, 0.32);
+}
+
+:root:has(.site-shell.is-about-current) {
+  --color-surface-canvas: #000;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -84,7 +90,6 @@
     --color-border-subtle: rgba(233, 233, 229, 0.2);
     --color-border-strong: rgba(233, 233, 229, 0.62);
     --color-accent: #fffefa;
-    --color-chrome: rgba(10, 10, 9, 0.92);
     --color-shadow: rgba(0, 0, 0, 0.32);
   }
 }
