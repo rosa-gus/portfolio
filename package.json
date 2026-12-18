@@ -10,6 +10,8 @@
   },
   "type": "module",
   "scripts": {
+    "dev": "node tools/dev.mjs",
+    "dev:server": "python3 tools/image_dimensions.py && exec go run -tags portfolio_dev ./cmd/portfolio",
     "images:covers": "python3 tools/dither.py",
     "assets:dev": "vite build --watch",
     "assets:build": "vite build",

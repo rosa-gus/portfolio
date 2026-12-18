@@ -4,6 +4,7 @@ import (
 "cmp"
 "fmt"
 "portfolio/internal/portfolio"
+"portfolio/internal/sitepath"
 )
 
 templ DocumentIcon(kind portfolio.DocumentKind) {
@@ -36,6 +37,7 @@ if document.Kind == portfolio.DocumentNote {
 
 templ ArticlePage(profile portfolio.ProfileContent, document portfolio.Document, basePath string, publicURL string) {
 {{ author := cmp.Or(document.Author, profile.Identity.DisplayName) }}
+{{ canonicalURL := sitepath.CanonicalURL(ctx, string(articleURL(publicURL, document.Slug))) }}
 <!doctype html>
 <html lang="pt-BR">
 
@@ -47,20 +49,17 @@ templ ArticlePage(profile portfolio.ProfileContent, document portfolio.Document,
 	@siteIcons(basePath)
 	@themeHead()
 	<title>{ document.Title + " / " + profile.Identity.DisplayName }</title>
-	<link rel="canonical" href={ articleURL(publicURL, document.Slug) } />
+	<link rel="canonical" href={ externalURL(canonicalURL) } />
 	<meta property="og:type" content="article" />
 	<meta property="og:locale" content="pt_BR" />
 	<meta property="og:title" content={ document.Title } />
 	<meta property="og:description" content={ documentDescription(document) } />
-	<meta property="og:url" content={ articleURL(publicURL, document.Slug) } />
+	<meta property="og:url" content={ canonicalURL } />
 	<meta property="og:image" content={ socialImageURL(publicURL) } />
 	if document.Date != "" {
 	<meta property="article:published_time" content={ document.Date } />
 	}
-	for _, stylesheet := range appStylesheets() {
-	<link rel="stylesheet" href={ siteURL(basePath, stylesheet) } />
-	}
-	<script type="module" src={ siteURL(basePath, appScript()) }></script>
+	@appAssets(basePath)
 </head>
 
 <body>

@@ -262,6 +262,9 @@
   padding: 0.25rem 1rem 1rem;
   overflow: hidden;
 }
+.window__body:has(> [data-window-media]) {
+  padding-block: calc(var(--window-media-inset, 1rem) + 0.25rem) var(--window-media-inset, 1rem);
+}
 .window__body > .scroll-area {
   align-self: stretch;
   --scroll-area-surface: var(--color-surface-raised);

@@ -2,19 +2,17 @@
   "identity": {
     "name": "Luis Gustavo R.C.",
     "displayName": "rosa gus",
-    "profession": "Desenvolvedor de software",
     "professionalTitle": "Desenvolvedor de Software Full-Stack"
   },
   "seo": {
-    "title": "Luis Gustavo R.C. / Full-Stack Developer",
-    "description": "Luis Gustavo R.C. é Desenvolvedor de Software Full-Stack, criando produtos digitais de ponta a ponta entre produto, interface e sistemas.",
-    "socialImageAlt": "Imagem em preto e branco de uma porta aberta em estilo dither, representando o portfólio de Luis Gustavo R.C."
+    "title": "Rosa Gus (Luis Gustavo R.C.) | Desenvolvedor Full-Stack",
+    "description": "Portfólio de Rosa Gus, desenvolvedor full-stack. Estudos de caso sobre decisões de interface, APIs e arquitetura em projetos web e desktop.",
+    "socialImageAlt": "Foto em preto e branco de uma porta aberta para um quintal."
   },
   "introduction": {
     "showAvailability": true,
     "availability": "Disponível para novas oportunidades",
-    "heading": "Sou desenvolvedor de software e atuo entre produto, interface e sistemas.",
-    "summary": "Projetos que transformam decisões em softwares objetivos e sustentáveis."
+    "heading": "Sou desenvolvedor de software e atuo entre produto, interface e sistemas."
   },
   "career": {
     "heading": "Trajetória",
@@ -24,7 +22,6 @@
         "title": "Engenharia de Software",
         "context": "Graduação em andamento",
         "description": "Formação orientada à construção e evolução de sistemas de software.",
-        "detailLabel": "Ênfase",
         "detail": "Arquitetura · Produto · Sistemas web"
       },
       {
@@ -32,7 +29,6 @@
         "title": "Abrigo do Wlad",
         "context": "Desenvolvimento full-stack · Projeto voluntário",
         "description": "Atuação da definição do produto à interface, APIs, dados, segurança e publicação.",
-        "detailLabel": "Evidência",
         "evidenceSlugs": ["abrigo-do-wlad"]
       }
     ]
@@ -52,8 +48,6 @@
       "version": "0.1.0",
       "exploreURL": "https://rosa-gus.github.io/rosa-reticula/",
       "sourceURL": "https://github.com/rosa-gus/rosa-reticula/",
-      "label": "Estudo 01",
-      "description": "Movimento em dithering",
       "technique": "Curvas tonais, retícula e duotone"
     }
   },

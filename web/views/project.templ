@@ -1,6 +1,9 @@
 package views
 
-import "portfolio/internal/portfolio"
+import (
+	"portfolio/internal/portfolio"
+	"portfolio/internal/sitepath"
+)
 
 templ ProjectNoteLink(slug string, key string, number string, label string) {
 	<a class="project-note__anchor" href={ templ.SafeURL("#project-" + slug + "-" + key) } data-project-anchor={ key }>
@@ -26,7 +29,7 @@ templ ProjectContent(project portfolio.Project, basePath string) {
 
 		<div class="project-note">
 			<header class="project-note__opening">
-				<p class="project-note__coordinate meta-text"><span>Projeto { project.Index }</span><span>{ project.Year }</span></p>
+				<p class="project-note__coordinate meta-text">{ project.Year }</p>
 				<div class="project-content__edition-mark" aria-hidden="true">
 					for _, row := range projectFolioGlyphRows(project) {
 						<span>{ row }</span>
@@ -189,6 +192,7 @@ templ ProjectImageViewer() {
 }
 
 templ ProjectPage(profile portfolio.ProfileContent, project portfolio.Project, basePath string, publicURL string) {
+	{{ canonicalURL := sitepath.CanonicalURL(ctx, publicProjectURL(publicURL, project.Slug)) }}
 	<!DOCTYPE html>
 	<html lang="pt-BR">
 		<head>
@@ -198,13 +202,13 @@ templ ProjectPage(profile portfolio.ProfileContent, project portfolio.Project, b
 			@siteIcons(basePath)
 			@themeHead()
 			<title>{ projectMetadataTitle(profile, project) }</title>
-			<link rel="canonical" href={ externalURL(publicProjectURL(publicURL, project.Slug)) }/>
+			<link rel="canonical" href={ externalURL(canonicalURL) }/>
 			<meta property="og:locale" content="pt_BR"/>
 			<meta property="og:type" content="website"/>
 			<meta property="og:site_name" content={ siteMetadataTitle(profile) }/>
 			<meta property="og:title" content={ projectMetadataTitle(profile, project) }/>
 			<meta property="og:description" content={ projectMetadataDescription(profile, project) }/>
-			<meta property="og:url" content={ publicProjectURL(publicURL, project.Slug) }/>
+			<meta property="og:url" content={ canonicalURL }/>
 			<meta property="og:image" content={ socialImageURL(publicURL) }/>
 			<meta property="og:image:type" content="image/png"/>
 			<meta property="og:image:width" content="1000"/>
@@ -215,10 +219,7 @@ templ ProjectPage(profile portfolio.ProfileContent, project portfolio.Project, b
 			<meta name="twitter:description" content={ projectMetadataDescription(profile, project) }/>
 			<meta name="twitter:image" content={ socialImageURL(publicURL) }/>
 			<meta name="twitter:image:alt" content={ profile.SEO.SocialImageAlt }/>
-			for _, stylesheet := range appStylesheets() {
-				<link rel="stylesheet" href={ siteURL(basePath, stylesheet) }/>
-			}
-			<script type="module" src={ siteURL(basePath, appScript()) }></script>
+			@appAssets(basePath)
 		</head>
 		<body>
 			<div class="project-page">

@@ -1,0 +1,14 @@
+package views
+
+import "portfolio/web"
+
+templ appAssets(basePath string) {
+	{{ assets := web.Assets() }}
+	for _, stylesheet := range assets.Stylesheets {
+		<link rel="stylesheet" href={ siteURL(basePath, stylesheet) }/>
+	}
+	if assets.DevClient != "" {
+		<script type="module" src={ siteURL(basePath, assets.DevClient) }></script>
+	}
+	<script type="module" src={ siteURL(basePath, assets.Script) }></script>
+}

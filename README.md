@@ -17,17 +17,20 @@ The portfolio's visual style aspires to an “editorial poetics of the digital a
 ```sh
 npm install
 python3 -m pip install -r tools/requirements.txt
-npm run assets:build
-npm run generate
-go run ./cmd/portfolio
+npm run dev
 ```
 
-Open `http://localhost:8080`. Assets and image dimensions must be generated
-before compiling Go because they are embedded in the binary.
+Open `http://127.0.0.1:5173` after the Go server reports that the portfolio is
+available. Vite serves styles, scripts, and public assets directly. CSS updates
+in place, and script and public asset changes reload the page. `templ` watches
+the templates and reloads the browser. Go code, portfolio JSON and Markdown,
+and project images trigger an automatic Go restart. The restart also refreshes
+project image dimensions. Use `Ctrl+C` to stop the development servers.
 
 | Command | Purpose |
 | --- | --- |
-| `npm run assets:dev` | Watch and rebuild front-end assets. |
+| `npm run dev` | Run the local site with live reload. |
+| `npm run assets:dev` | Watch and rebuild the production asset bundle. |
 | `npm run assets:build` | Build assets and extract image dimensions. |
 | `npm run generate` | Regenerate Go templates after editing `.templ` files. |
 | `npm run check` | Check TypeScript types. |
@@ -35,8 +38,8 @@ before compiling Go because they are embedded in the binary.
 | `npm run build` | Build assets, check types, generate templates, and create `bin/portfolio`. |
 | `npm run site:build` | Build and export the static site to `public`. |
 
-Restart the Go server after rebuilding assets or templates. Edit `.templ`
-sources rather than generated `_templ.go` files.
+Edit the `.templ` source files. To run Go tests on a fresh checkout, run
+`npm run assets:build` and `npm run generate` first.
 
 Pull requests run `.github/workflows/validate-pr.yml`: static export (including
 TypeScript checks and template generation), Go tests, front-end tests, and Python
@@ -68,7 +71,8 @@ to `projects.json`. Rebuild assets after replacing images.
 
 Set `introduction.showAvailability` in `profile.json` to `false` to hide the
 availability message, or `true` to show `introduction.availability`.
-Content is embedded, so rebuild the server or static site after editing it.
+The development server reloads after content edits. Rebuild the production server
+or static site to publish updated content.
 
 Add career milestones to `career.entries` in `profile.json` in order of start
 date, earliest first. The timeline lays out and connects entries in that order.
@@ -185,7 +189,8 @@ and collisions. Removed IDs are ignored; new IDs start at their original grid
 position. If a saved arrangement cannot fit, it falls back to the original grid.
 Old saved positions migrate to stable IDs on the next save.
 
-Content is embedded: rebuild the server or static export after editing the catalog.
+The development server reloads after catalog edits. Rebuild the production server
+or static site to publish catalog changes.
 
 ## Related projects in the featured card
 
@@ -230,7 +235,10 @@ SITE_BASE_PATH=/portfolio \
 npm run site:build
 ```
 
-The export includes the home page, case studies, assets, and `.nojekyll`.
+The export includes the home page, case studies, articles, assets, `.nojekyll`,
+`sitemap.xml`, and `robots.txt`. For GitHub Pages project sites under `/portfolio/`,
+submit `/portfolio/sitemap.xml` in Search Console. For crawlers to read the
+generated `robots.txt`, publish it at `/robots.txt` on the host's root site.
 
 | Variable | Export CLI flag | Default |
 | --- | --- | --- |

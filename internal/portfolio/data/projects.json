@@ -56,9 +56,9 @@
         {
           "id": "public-home-cover",
           "src": "/projects/covers/abrigo-do-wlad.png",
-          "alt": "Página inicial do Abrigo do Wlad com apresentação do projeto e fotografia de um cão em destaque.",
+          "alt": "Página de cães do Abrigo do Wlad exibindo três cães.",
           "label": "Capa",
-          "caption": "Página inicial do abrigo em layout desktop."
+          "caption": "Página de cães do abrigo em layout desktop."
         },
         {
           "id": "public-home-mobile",

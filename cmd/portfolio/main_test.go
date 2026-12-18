@@ -2,15 +2,33 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/binary"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
+	"github.com/a-h/templ"
 	"portfolio/internal/portfolio"
 )
+
+func TestServePageDiscardsPartialHTMLOnRenderError(t *testing.T) {
+	page := templ.ComponentFunc(func(_ context.Context, w io.Writer) error {
+		if _, err := io.WriteString(w, "<html>partial page"); err != nil {
+			return err
+		}
+		return errors.New("render failed")
+	})
+	response := httptest.NewRecorder()
+	servePage(response, httptest.NewRequest(http.MethodGet, "/", nil), page, "The page could not be rendered.")
+	if response.Code != http.StatusInternalServerError || response.Body.String() != "The page could not be rendered.\n" {
+		t.Fatalf("response = %d %q, want HTTP 500 with only the error message", response.Code, response.Body)
+	}
+}
 
 func TestArticleRoutesAcceptTrailingSlash(t *testing.T) {
 	documents := portfolio.Documents

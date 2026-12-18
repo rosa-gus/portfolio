@@ -57,9 +57,6 @@ const themeButton = document.querySelector<HTMLButtonElement>(
 const themeColor = document.querySelector<HTMLMetaElement>(
   'meta[name="theme-color"]',
 );
-const themeIcons = Array.from(
-  document.querySelectorAll<HTMLLinkElement>("[data-theme-icon]"),
-);
 
 const isThemePreference = (
   value: string | undefined | null,
@@ -110,9 +107,6 @@ const applyTheme = (preference: ThemePreference) => {
 
   if (themeColor)
     themeColor.content = theme === "light" ? "#eee9de" : "#0a0a09";
-  themeIcons.forEach((icon) => {
-    icon.media = icon.dataset.themeIcon === theme ? "all" : "not all";
-  });
 };
 
 const persistThemePreference = (preference: ThemePreference) => {

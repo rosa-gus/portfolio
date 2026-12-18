@@ -4,9 +4,11 @@ import (
 	"strings"
 
 	"portfolio/internal/portfolio"
+	"portfolio/internal/sitepath"
 )
 
 templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archive portfolio.Archive, basePath string, publicURL string) {
+	{{ canonicalURL := sitepath.CanonicalURL(ctx, publicURL) }}
 	<!DOCTYPE html>
 	<html lang="pt-BR">
 		<head>
@@ -16,13 +18,13 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 			@siteIcons(basePath)
 			@themeHead()
 			<title>{ siteMetadataTitle(profile) }</title>
-			<link rel="canonical" href={ externalURL(publicURL) }/>
+			<link rel="canonical" href={ externalURL(canonicalURL) }/>
 			<meta property="og:locale" content="pt_BR"/>
 			<meta property="og:type" content="website"/>
 			<meta property="og:site_name" content={ siteMetadataTitle(profile) }/>
 			<meta property="og:title" content={ siteMetadataTitle(profile) }/>
 			<meta property="og:description" content={ profile.SEO.Description }/>
-			<meta property="og:url" content={ publicURL }/>
+			<meta property="og:url" content={ canonicalURL }/>
 			<meta property="og:image" content={ socialImageURL(publicURL) }/>
 			<meta property="og:image:type" content="image/png"/>
 			<meta property="og:image:width" content="1000"/>
@@ -33,10 +35,7 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 			<meta name="twitter:description" content={ profile.SEO.Description }/>
 			<meta name="twitter:image" content={ socialImageURL(publicURL) }/>
 			<meta name="twitter:image:alt" content={ profile.SEO.SocialImageAlt }/>
-			for _, stylesheet := range appStylesheets() {
-				<link rel="stylesheet" href={ siteURL(basePath, stylesheet) }/>
-			}
-			<script type="module" src={ siteURL(basePath, appScript()) }></script>
+			@appAssets(basePath)
 		</head>
 		<body>
 			<div class="site-shell">
@@ -106,7 +105,7 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 										<dt>Versão</dt>
 										<dd>{ profile.About.Media.Version }</dd>
 										if profile.About.Media.Author != "" {
-											<dt>Autor</dt>
+											<dt>Vídeo original</dt>
 											<dd>
 												<a
 													href={ externalURL(profile.About.Media.AuthorURL) }

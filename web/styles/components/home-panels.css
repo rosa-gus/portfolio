@@ -63,7 +63,6 @@
   --career-marker-size: 0.625rem;
   --career-marker-inset: 0.85rem;
   --career-track-height: 3.25rem;
-  --career-track-color: var(--color-border-strong);
   container-type: inline-size;
 }
 
@@ -129,6 +128,8 @@
   grid-column: 1;
   margin: var(--career-marker-inset) 0.25rem var(--career-marker-inset)
     calc(var(--career-marker-width) + 0.25rem);
+  /* Fade the whole connector so the two borders share the same opacity at the join. */
+  opacity: 0.62;
   pointer-events: none;
 }
 
@@ -141,7 +142,7 @@
   position: absolute;
   width: calc(50% + 0.5px);
   height: calc(50% + 0.5px);
-  border: 0 solid var(--career-track-color);
+  border: 0 solid var(--color-text-primary);
   content: "";
 }
 

@@ -12,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/a-h/templ"
 	"portfolio/internal/portfolio"
 	"portfolio/internal/sitepath"
 	"portfolio/web"
@@ -26,7 +27,7 @@ func main() {
 	publicURL := sitepath.PublicURL(origin, "")
 
 	server := &http.Server{
-		Addr:              ":8080",
+		Addr:              envOrDefault("SITE_ADDR", ":8080"),
 		Handler:           newHandler(publicURL),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
@@ -86,9 +87,7 @@ func newHandler(publicURL string) http.Handler {
 		http.ServeFileFS(w, r, web.Static(), "og-image.png")
 	})
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		if err := views.Home(portfolio.Profile, portfolio.Projects, portfolio.HomeArchive, "", publicURL).Render(r.Context(), w); err != nil {
-			http.Error(w, "The page could not be rendered.", http.StatusInternalServerError)
-		}
+		servePage(w, r, views.Home(portfolio.Profile, portfolio.Projects, portfolio.HomeArchive, "", publicURL), "The page could not be rendered.")
 	})
 	mux.HandleFunc("GET /case/{slug}", func(w http.ResponseWriter, r *http.Request) {
 		project, ok := portfolio.FindProject(r.PathValue("slug"))
@@ -96,9 +95,7 @@ func newHandler(publicURL string) http.Handler {
 			http.NotFound(w, r)
 			return
 		}
-		if err := views.ProjectPage(portfolio.Profile, project, "", publicURL).Render(r.Context(), w); err != nil {
-			http.Error(w, "The project could not be rendered.", http.StatusInternalServerError)
-		}
+		servePage(w, r, views.ProjectPage(portfolio.Profile, project, "", publicURL), "The project could not be rendered.")
 	})
 
 	serveArticle := func(w http.ResponseWriter, r *http.Request) {
@@ -114,14 +111,21 @@ func newHandler(publicURL string) http.Handler {
 			http.Redirect(w, r, canonical.RequestURI(), http.StatusPermanentRedirect)
 			return
 		}
-		if err := views.ArticlePage(portfolio.Profile, document, "", publicURL).Render(r.Context(), w); err != nil {
-			http.Error(w, "The article could not be rendered.", http.StatusInternalServerError)
-		}
+		servePage(w, r, views.ArticlePage(portfolio.Profile, document, "", publicURL), "The article could not be rendered.")
 	}
 	mux.HandleFunc("GET /article/{slug}", serveArticle)
 	mux.HandleFunc("GET /article/{slug}/{$}", serveArticle)
 
 	return mux
+}
+
+func servePage(w http.ResponseWriter, r *http.Request, page templ.Component, errorMessage string) {
+	templ.Handler(page, templ.WithErrorHandler(func(r *http.Request, err error) http.Handler {
+		slog.ErrorContext(r.Context(), "page rendering failed", "path", r.URL.Path, "error", err)
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			http.Error(w, errorMessage, http.StatusInternalServerError)
+		})
+	})).ServeHTTP(w, r)
 }
 
 func envOrDefault(name, fallback string) string {

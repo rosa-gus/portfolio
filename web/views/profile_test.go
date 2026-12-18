@@ -14,7 +14,6 @@ func TestHomeRendersProfileContent(t *testing.T) {
 	profile := portfolio.ProfileContent{
 		Identity: portfolio.ProfileIdentity{
 			DisplayName: "Example Person",
-			Profession:  "Example Profession",
 		},
 		SEO: portfolio.ProfileSEO{Title: "Example Portfolio"},
 		About: portfolio.ProfileAbout{

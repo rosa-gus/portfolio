@@ -117,7 +117,7 @@
     display: none;
   }
   .ski-game--portrait .window__body {
-    padding-bottom: 0.35rem;
+    --window-media-inset: 0.35rem;
   }
   .ski-game--portrait .window__command-bar {
     gap: 0 0.65rem;

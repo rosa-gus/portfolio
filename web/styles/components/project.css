@@ -153,9 +153,8 @@
 }
 
 .project-note__coordinate {
-  display: flex;
-  justify-content: space-between;
   color: var(--color-text-muted);
+  text-align: start;
 }
 
 .project-content__edition-mark {
