@@ -70,6 +70,11 @@ Set `introduction.showAvailability` in `profile.json` to `false` to hide the
 availability message, or `true` to show `introduction.availability`.
 Content is embedded, so rebuild the server or static site after editing it.
 
+Add career milestones to `career.entries` in `profile.json` in order of start
+date, earliest first. The timeline lays out and connects entries in that order.
+Use `evidenceSlugs` to link to project case studies or `detail` for a short
+additional note.
+
 ## Notes and articles
 
 `internal/portfolio/data/documents.json` defines Markdown documents. Their position

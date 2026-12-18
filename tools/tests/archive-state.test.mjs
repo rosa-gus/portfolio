@@ -24,6 +24,13 @@ test("restores by stable ID after catalog reordering and ignores removed IDs", (
   assertUsable(restored);
 });
 
+test("restores offsets against the compacted grid while a project is in the reader", () => {
+  const compacted = [{ ...origins[1], id: 0, x: origins[0].x }];
+  const saved = { first: { x: 90, y: 0 }, second: { x: 30, y: 0 } };
+  const restored = restoreArchivePositions(compacted, saved, bounds);
+  assert.deepEqual(restored, { second: { x: 30, y: 0 } });
+});
+
 test("resolves a saved position occupying a new document's origin", () => {
   const restored = restoreArchivePositions(origins, { first: { x: 90, y: 0 } }, bounds);
   assertUsable(restored);

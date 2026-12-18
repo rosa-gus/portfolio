@@ -33,7 +33,6 @@
   }
 
   .about-panel__copy {
-    inset-inline-start: 0;
     grid-column: 1;
     grid-row: 2;
   }
@@ -155,20 +154,9 @@
   }
 
 
-  .career-entry,
-  .career-record__practice {
-    row-gap: 0.55rem;
-  }
-
-  .career-entry__period {
-    padding-top: 0;
-  }
-
   .career-record {
-    --career-columns: minmax(0, 1fr);
-    --career-column-gap: 0px;
     align-self: start;
-    padding-bottom: 1rem;
+    padding-block: 0 1rem;
   }
 
   .project-image-viewer__frame {

@@ -1,14 +1,14 @@
 [
   {
     "slug": "boas-vindas",
-    "title": "boas vindas",
+    "title": "Boas-vindas",
     "kind": "note",
     "content": "documents/boas-vindas.md",
     "updatedAt": "2026-11-20"
   },
   {
     "slug": "licenca",
-    "title": "licença",
+    "title": "Licença",
     "kind": "note",
     "content": "documents/licenca.md",
     "updatedAt": "2026-11-20"

@@ -1,0 +1,86 @@
+package views
+
+import (
+	"strings"
+
+	"portfolio/internal/portfolio"
+)
+
+templ CareerPanel(career portfolio.ProfileCareer, projects []portfolio.Project, basePath string) {
+	<section
+		class="content-panel information-panel career-panel"
+		id="career"
+		data-panel
+		data-panel-title="Carreira"
+		aria-labelledby="career-title"
+		hidden
+	>
+		@ScrollArea("Conteúdo de carreira", "vertical") {
+			<div class="career-record">
+				<h2 class="career-record__title" id="career-title">{ career.Heading }</h2>
+				<div class="career-timeline scroll-area scroll-area--no-shadow" data-scroll-area data-axis="horizontal" data-scroll-initial="end">
+					<button type="button" class="career-timeline__arrow" data-scroll-step="previous" aria-label="Voltar na trajetória" aria-disabled="true">
+						<span class="ui-arrow ui-arrow--left" aria-hidden="true">↑</span>
+					</button>
+					<button type="button" class="career-timeline__arrow" data-scroll-step="next" aria-label="Avançar na trajetória" aria-disabled="true">
+						<span class="ui-arrow ui-arrow--right" aria-hidden="true">↑</span>
+					</button>
+					@scrollAreaViewport("Marcos em ordem cronológica") {
+						<ol class="career-timeline__list" role="list">
+							for _, entry := range career.Entries {
+								<li class="career-entry">
+									<span class="career-entry__mark" aria-hidden="true"></span>
+									<span class="career-entry__connector" aria-hidden="true"></span>
+									<article class="career-entry__body">
+										<p class="career-entry__period meta-text">{ entry.Period }</p>
+										<h3>{ entry.Title }</h3>
+										<p class="career-entry__context">@careerInlineDetails(entry.Context)</p>
+										<p class="career-entry__description">{ entry.Description }</p>
+										if len(entry.EvidenceSlugs) > 0 {
+											<div class="career-entry__links">
+												for _, project := range projectEvidence(projects, entry.EvidenceSlugs) {
+													<a href={ projectURL(basePath, project.Slug) } aria-label={ "Ver case de " + project.Title }>
+														if len(entry.EvidenceSlugs) == 1 {
+															Ver case
+														} else {
+															{ project.Title }
+														}
+														<span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span>
+													</a>
+												}
+											</div>
+										} else if entry.Detail != "" {
+											<p class="career-entry__detail">@careerInlineDetails(entry.Detail)</p>
+										}
+									</article>
+								</li>
+							}
+						</ol>
+					}
+				</div>
+				<footer class="career-record__practice">
+					<h3>Na prática</h3>
+					<ul class="career-capabilities" role="list">
+						for index, capability := range careerCapabilities(projects) {
+							<li>
+								if index > 0 {
+									<span class="inline-divider" aria-hidden="true"></span>
+								}
+								{ capability }
+							</li>
+						}
+					</ul>
+				</footer>
+			</div>
+		}
+	</section>
+}
+
+templ careerInlineDetails(value string) {
+	for index, part := range strings.Split(value, "·") {
+		if index > 0 {
+			<span class="inline-divider" aria-hidden="true"></span>
+		}
+		<span>{ strings.TrimSpace(part) }</span>
+	}
+}

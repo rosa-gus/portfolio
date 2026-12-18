@@ -18,7 +18,7 @@ for _, document := range documents {
 if document.Kind == portfolio.DocumentNote {
 @Window(WindowOptions{
     ID: "note-" + document.Slug,
-    Title: underscoreIdentifier(document.Title) + ".md",
+    Title: document.Title,
     Class: "document-note",
     Width: "36rem", Height: "28rem", Decoration: "fold",
     Attributes: templ.Attributes{"data-document-note": document.Slug},

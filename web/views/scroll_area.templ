@@ -17,14 +17,20 @@ func scrollAreaClass(modes []ScrollAreaShadowMode) string {
 
 templ ScrollArea(label string, axis string, shadowMode ...ScrollAreaShadowMode) {
 	<div class={ scrollAreaClass(shadowMode) } data-scroll-area data-axis={ axis }>
-		<div
-			class="scroll-area__viewport"
-			data-scroll-area-viewport
-			role="region"
-			aria-label={ label }
-			tabindex="0"
-		>
+		@scrollAreaViewport(label) {
 			{ children... }
-		</div>
+		}
+	</div>
+}
+
+templ scrollAreaViewport(label string) {
+	<div
+		class="scroll-area__viewport"
+		data-scroll-area-viewport
+		role="region"
+		aria-label={ label }
+		tabindex="0"
+	>
+		{ children... }
 	</div>
 }

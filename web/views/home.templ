@@ -1,6 +1,10 @@
 package views
 
-import "portfolio/internal/portfolio"
+import (
+	"strings"
+
+	"portfolio/internal/portfolio"
+)
 
 templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archive portfolio.Archive, basePath string, publicURL string) {
 	<!DOCTYPE html>
@@ -51,59 +55,7 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 					<section class="content-panel projects-panel" id="case" data-panel data-panel-title={ availabilityLabel(profile) } aria-labelledby="projects-title" hidden>
 						@ProjectArchive(archive, basePath)
 					</section>
-					<section
-						class="content-panel information-panel career-panel"
-						id="career"
-						data-panel
-						data-panel-title="Experiência aplicada"
-						hidden
-						aria-labelledby="career-title"
-					>
-						@ScrollArea("Percurso profissional", "vertical") {
-							<div class="career-record">
-								<header class="career-record__header">
-									<h2 class="career-record__title" id="career-title">{ profile.Career.Heading }</h2>
-								</header>
-								<ol class="career-record__list">
-									for _, entry := range profile.Career.Entries {
-										<li class="career-entry">
-											<p class="career-entry__period meta-text">{ entry.Period }</p>
-											<article class="career-entry__body">
-												<h3>{ entry.Title }</h3>
-												<p class="career-entry__context">{ entry.Context }</p>
-												<p class="career-entry__description">{ entry.Description }</p>
-												<div class="career-entry__meta">
-													<p>{ entry.DetailLabel }</p>
-													if len(entry.EvidenceSlugs) > 0 {
-														<div class="evidence-links">
-															for _, project := range projectEvidence(projects, entry.EvidenceSlugs) {
-																<a href={ projectURL(basePath, project.Slug) }>
-																	{ project.Title } <span
-	class="ui-arrow ui-arrow--redirect"
-	aria-hidden="true"
->↑</span>
-																</a>
-															}
-														</div>
-													} else {
-														<p>{ entry.Detail }</p>
-													}
-												</div>
-											</article>
-										</li>
-									}
-								</ol>
-								<footer class="career-record__practice">
-									<p>Prática</p>
-									<p class="career-capabilities">
-										for _, capability := range careerCapabilities(projects) {
-											<span>{ capability }</span>
-										}
-									</p>
-								</footer>
-							</div>
-						}
-					</section>
+					@CareerPanel(profile.Career, projects, basePath)
 					<section
 						class="content-panel information-panel about-panel"
 						id="about"
@@ -133,7 +85,6 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 							</video>
 						</div>
 						<div class="about-panel__controls" role="group" aria-labelledby="about-study-title">
-							<p class="about-panel__study-index meta-text">{ profile.About.Media.Label }</p>
 							<p class="about-panel__study-title" id="about-study-title">{ profile.About.Media.Name }</p>
 							<button
 								class="about-panel__play"
@@ -192,11 +143,6 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 						</div>
 						<div class="about-panel__copy">
 							<header class="about-panel__intro">
-								<p class="about-panel__byline">
-									<span class="about-panel__name">{ profile.Identity.Name }</span>
-									<span class="about-panel__profession">{ profile.Identity.Profession }</span>
-									<a class="about-panel__contact" data-panel-target="contact" href="#contact">Entrar em contato <span class="ui-arrow ui-arrow--right" aria-hidden="true">↑</span></a>
-								</p>
 								<h2 class="about-panel__title" id="about-title">{ profile.About.Heading }</h2>
 								if profile.About.Lead != "" {
 									<p class="about-panel__lead">{ profile.About.Lead }</p>
@@ -205,10 +151,21 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 							if len(profile.About.Paragraphs) > 0 {
 								<div class="about-panel__body">
 									for _, paragraph := range profile.About.Paragraphs {
-										<p>{ paragraph }</p>
+										{{ before, after, hasArchiveLink := strings.Cut(paragraph, "[Acervo](#case)") }}
+										<p>
+											if hasArchiveLink {
+												{ before }<a data-panel-target="case" href="#case">Acervo</a>{ after }
+											} else {
+												{ paragraph }
+											}
+										</p>
 									}
 								</div>
 							}
+							<footer class="about-panel__signature">
+								<p class="about-panel__name">{ profile.Identity.Name }</p>
+								<a class="about-panel__contact" data-panel-target="contact" href="#contact">Entrar em contato <span class="ui-arrow ui-arrow--right" aria-hidden="true">↑</span></a>
+							</footer>
 						</div>
 					</section>
 					<section

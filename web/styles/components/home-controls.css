@@ -27,6 +27,10 @@
   touch-action: pan-y pinch-zoom;
 }
 
+.stage:has(.career-panel.is-current .career-timeline[data-scrollable]) {
+  touch-action: auto;
+}
+
 .stage.is-home-swiping {
   position: relative;
   isolation: isolate;
@@ -144,12 +148,13 @@
   grid-auto-columns: auto;
   justify-self: center;
   background: var(--color-chrome);
-  backdrop-filter: blur(12px);
   font: var(--type-font-action);
 }
 
 .site-shell.is-about-current .command-bar {
   --command-label-color: var(--color-text-on-media-muted);
+  background: none;
+  text-shadow: 0 1px 0.35em #000;
 }
 
 .command-bar a {

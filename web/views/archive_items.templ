@@ -5,14 +5,14 @@ import (
 	"portfolio/internal/portfolio"
 )
 
-templ ArchiveItem(item portfolio.ArchiveItem, basePath string) {
+templ ArchiveItem(item portfolio.ArchiveItem, basePath string, highlightedSlug string) {
 	switch item.Kind {
 		case portfolio.ArchiveCollection:
 			@ArchiveCollectionItem(item.ID, item.Folder)
 		case portfolio.ArchiveDocument:
 			@ArchiveDocumentItem(item.ID, item.Document, basePath)
 		case portfolio.ArchiveProject:
-			@ArchiveProjectItem(item.ID, item.Project, basePath)
+			@ArchiveProjectItem(item.ID, item.Project, basePath, item.Project.Slug == highlightedSlug)
 		case portfolio.ArchiveApp:
 			@ArchiveAppItem(item.ID, item.Ref)
 		case portfolio.ArchiveLink:
@@ -35,7 +35,6 @@ templ ArchiveCollectionItem(id string, folder portfolio.ArchiveFolder) {
 	>
 		<span class="project-archive__item-icon project-archive__item-icon--folder" aria-hidden="true">
 			<span class="project-archive__folder-tab"></span>
-			{ fmt.Sprint(len(folder.Projects)) }
 		</span>
 		<span class="project-archive__item-title">{ folder.Label }</span>
 	</button>
@@ -57,36 +56,41 @@ templ ArchiveDocumentItem(id string, document portfolio.Document, basePath strin
 	}
 }
 
-templ ArchiveProjectItem(id string, project portfolio.Project, basePath string) {
+templ ArchiveProjectItem(id string, project portfolio.Project, basePath string, inReader bool) {
 	<button
 		class="project-archive__item project-archive__item--project"
 		type="button"
 		data-archive-item
 		data-archive-id={ id }
 		data-archive-project={ project.Slug }
+		data-archive-in-reader?={ inReader }
 		aria-label={ "Consultar projeto " + project.Title }
-		aria-current="false"
+		aria-current={ fmt.Sprint(inReader) }
 	>
 		<span
 			class="project-archive__item-icon project-archive__item-icon--project"
 			aria-hidden="true"
 		>
-			if image := projectGridPreview(project); image.Src != "" {
-				<img
-					src={ siteURL(basePath, image.Src) }
-					srcset={ projectGridPreviewSources(project, basePath) }
-					alt=""
-					width={ imageDimension(image.Width) }
-					height={ imageDimension(image.Height) }
-					loading="lazy"
-					decoding="async"
-					draggable="false"
-				/>
-			}
+			@archiveProjectThumbnail(project, basePath)
 		</span>
 		<span class="project-archive__item-title">{ project.Title }</span>
 		<span class="project-archive__item-meta">{ project.Year }</span>
 	</button>
+}
+
+templ archiveProjectThumbnail(project portfolio.Project, basePath string) {
+	if image := projectGridPreview(project); image.Src != "" {
+		<img
+			src={ siteURL(basePath, image.Src) }
+			srcset={ projectGridPreviewSources(project, basePath) }
+			alt=""
+			width={ imageDimension(image.Width) }
+			height={ imageDimension(image.Height) }
+			loading="lazy"
+			decoding="async"
+			draggable="false"
+		/>
+	}
 }
 
 templ ArchiveAppItem(id string, ref string) {

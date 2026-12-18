@@ -40,6 +40,7 @@ func TestWindowSlotsAndDimensions(t *testing.T) {
 		`data-popup="sample"`, `data-window-handle`, `data-window-close`,
 		`aria-expanded="false"`, `aria-controls="sample-help"`,
 		`data-window-help hidden`, `aria-controls="sample-tips"`, `data-window-tips hidden`,
+		`>Controles</button>`, `>Dicas</button>`,
 		`DISTANCE`, `ACTIONS`, `TOUCH`, `HELP`, `TIPS`, `BODY`,
 	} {
 		assertContains(t, html, want)
@@ -89,13 +90,20 @@ func TestWindowOmitsEmptyAreasAndPreservesInlineSemantics(t *testing.T) {
 }
 
 func TestGamesAndCollectionsUseSharedWindowAndCommandAreas(t *testing.T) {
-	for _, component := range []templ.Component{SkiGame("/portfolio", ""), SnakeGame(""), ProjectArchiveFloating(nil, "")} {
+	for _, example := range []struct {
+		component  templ.Component
+		decoration string
+	}{
+		{SkiGame("/portfolio", ""), `data-window-decoration=""`},
+		{SnakeGame(""), `data-window-decoration=""`},
+		{ProjectArchiveFloating(nil, ""), `data-window-decoration="tab"`},
+	} {
 		var output bytes.Buffer
-		if err := component.Render(context.Background(), &output); err != nil {
+		if err := example.component.Render(context.Background(), &output); err != nil {
 			t.Fatal(err)
 		}
 		html := output.String()
-		for _, want := range []string{`data-window`, `window__sheet`, `data-window-body`, `data-window-commands`, `data-window-decoration="tab"`} {
+		for _, want := range []string{`data-window`, `window__sheet`, `data-window-body`, `data-window-commands`, example.decoration} {
 			assertContains(t, html, want)
 		}
 		assertNotContains(t, html, `document-note__heading`)
@@ -116,11 +124,13 @@ func TestGameAndNoteRecordsRenderInTheirWindows(t *testing.T) {
 	}
 	html := output.String()
 	for _, want := range []string{
-		`<h2 class="window__title" id="ski-game-title"><span class="window__title-text">ski.ts</span>`,
-		`aria-describedby="ski-game-record-description" aria-controls="ski-game-record" aria-haspopup="dialog" aria-expanded="false">ski.ts</button>`,
-		`<span id="ski-game-record-description" hidden>Abre os metadados</span>`,
-		`<dialog id="ski-game-record" class="window window--record" data-window-record data-window-decoration="tab"`,
-		`id="ski-game-record-title">metadados</h2>`,
+		`<h2 class="window__title" id="ski-game-title">Ski</h2>`,
+		`aria-controls="ski-game-record" aria-haspopup="dialog" aria-expanded="false">Metadados</button>`,
+		`<dialog id="ski-game-record" class="window window--record" data-window-record`,
+		`id="ski-game-record-title">Metadados</h2>`,
+		`<dt>Linguagem</dt><dd>TypeScript</dd>`,
+		`data-ski-toggle disabled>Iniciar</button>`,
+		`data-ski-sound aria-label="Som" aria-pressed="true">Som ligado</button>`,
 	} {
 		assertContains(t, html, want)
 	}
@@ -166,7 +176,7 @@ func TestGameAndNoteRecordsRenderInTheirWindows(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			assertContains(t, record, `<dt>Código-fonte</dt><dd><a class="text-action" href="`+templ.EscapeString(sourceURL)+`"`)
+			assertContains(t, record, `<dt>Código-fonte</dt><dd><a href="`+templ.EscapeString(sourceURL)+`"`)
 		}
 		if app.License != "" {
 			assertContains(t, record, `<dt>Licença do código</dt><dd>`+templ.EscapeString(app.License)+`</dd>`)
@@ -189,7 +199,8 @@ func TestGameAndNoteRecordsRenderInTheirWindows(t *testing.T) {
 		t.Fatal(err)
 	}
 	html = output.String()
-	assertContains(t, html, `aria-controls="note-sample-record" aria-haspopup="dialog" aria-expanded="false">Sample.md</button>`)
+	assertContains(t, html, `aria-controls="note-sample-record" aria-haspopup="dialog" aria-expanded="false">Metadados</button>`)
+	assertContains(t, html, `<dt>Formato</dt><dd>Markdown</dd>`)
 	assertContains(t, html, `<time datetime="2026-11-20">20 NOV 2026</time>`)
 	assertContains(t, html, `data-window-decoration="fold"`)
 	assertContains(t, html, `<header class="window__heading" data-window-handle><h2 class="window__title" id="note-sample-title"`)

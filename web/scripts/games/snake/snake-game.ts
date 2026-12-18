@@ -119,7 +119,7 @@ export const createSnakeGame = (dialog: HTMLDialogElement) => {
         dialog.open &&
         !dialog.inert,
     );
-    score.textContent = String(game.score).padStart(3, "0");
+    score.textContent = String(game.score);
     if (game.score > highScore) {
       highScore = game.score;
       try {
@@ -128,7 +128,7 @@ export const createSnakeGame = (dialog: HTMLDialogElement) => {
         /* Keep the in-memory record. */
       }
     }
-    best.textContent = String(highScore).padStart(3, "0");
+    best.textContent = String(highScore);
     const labels = {
       ready: "Pronto para jogar?",
       running: "",
@@ -144,11 +144,11 @@ export const createSnakeGame = (dialog: HTMLDialogElement) => {
     if (messageText.textContent !== labels[game.phase])
       messageText.textContent = labels[game.phase];
     const actions = {
-      ready: "[INICIAR]",
-      running: "[PAUSAR]",
-      paused: "[CONTINUAR]",
-      over: "[JOGAR NOVAMENTE]",
-      won: "[JOGAR NOVAMENTE]",
+      ready: "Iniciar",
+      running: "Pausar",
+      paused: "Continuar",
+      over: "Jogar novamente",
+      won: "Jogar novamente",
     };
     toggle.textContent = actions[game.phase];
     toggle.disabled = false;
@@ -223,8 +223,8 @@ export const createSnakeGame = (dialog: HTMLDialogElement) => {
     muted = !muted;
     audio.setMuted(muted);
     if (!muted) audio.unlock();
-    sound.setAttribute("aria-pressed", String(muted));
-    sound.textContent = muted ? "[SOM DESLIGADO]" : "[SOM LIGADO]";
+    sound.setAttribute("aria-pressed", String(!muted));
+    sound.textContent = muted ? "Som desligado" : "Som ligado";
   });
   sound.disabled = false;
   dialog

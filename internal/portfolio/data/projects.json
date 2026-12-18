@@ -6,7 +6,7 @@
     "category": "Plataforma de Impacto Social",
     "year": "2026",
     "status": "production",
-    "briefDescription": "Uma plataforma voluntária que transforma a divulgação e a adoção de cães em um fluxo digital contínuo.",
+    "briefDescription": "Reúne um catálogo público de cães e um painel onde a equipe do abrigo gerencia candidaturas à adoção.",
     "summary": "Do PDF difícil de manter a um ecossistema com site público, gestão protegida, design system próprio e automações que distribuem visibilidade entre os cães.",
     "role": "Volunteer full-stack development",
     "stack": [
@@ -113,7 +113,7 @@
     "category": "Pesquisa em IA aplicada",
     "year": "2026",
     "status": "prototype",
-    "briefDescription": "Uma foto de besouro vira uma hipótese taxonômica no terminal.",
+    "briefDescription": "Usa o BioCLIP para sugerir, no terminal, a ordem, a família ou o gênero de um besouro a partir de uma foto.",
     "summary": "Curiosidade por besouros virou um protótipo full-stack: uma TUI em Go envia imagens para uma API FastAPI, o BioCLIP procura parentes na árvore da vida e o sistema responde somente com o nível taxonômico que seus limiares permitem sustentar.",
     "role": "Pesquisa aplicada, arquitetura e desenvolvimento full-stack",
     "stack": [
@@ -221,7 +221,7 @@
     "category": "Utilitário para GNOME",
     "year": "2026",
     "status": "prototype",
-    "briefDescription": "Envie arquivos por Bluetooth pelo menu do Nautilus.",
+    "briefDescription": "Envia arquivos por Bluetooth pelo menu do Nautilus, com progresso e retomada após falhas.",
     "summary": "Da rota escondida nas Configurações a um comando junto do arquivo: o Mondó conecta Nautilus, BlueZ e OBEX para enviar arquivos a um dispositivo favorito, com confirmação e recuperação de falhas.",
     "role": "Design de produto e desenvolvimento desktop",
     "stack": [
@@ -316,7 +316,7 @@
     "category": "Visualização musical",
     "year": "2026",
     "status": "pilot",
-    "briefDescription": "Um retrato visual dos instrumentos documentados nas músicas mais ouvidas de um perfil público do Last.fm.",
+    "briefDescription": "Cruza o histórico público do Last.fm com créditos do MusicBrainz para montar uma paleta de instrumentos.",
     "summary": "O Timbre Palette cruza o histórico público do Last.fm com créditos instrumentais do MusicBrainz para mostrar famílias sonoras, fontes acústicas e eletrônicas, cobertura das evidências e uma paleta compartilhável.",
     "role": "Pesquisa e desenvolvimento full-stack",
     "stack": [
@@ -399,7 +399,7 @@
     "category": "Design system",
     "year": "2026",
     "status": "production",
-    "briefDescription": "O design system compartilhado pelas experiências pública e administrativa do Abrigo do Wlad.",
+    "briefDescription": "Fornece tokens e componentes de interface para o site público e o painel administrativo do Abrigo do Wlad.",
     "summary": "Nascida durante o desenvolvimento do Abrigo do Wlad, a Jaci UI transforma sua identidade inspirada na água, no céu, na terra e na vegetação em uma fundação reutilizável de tokens e componentes acessíveis.",
     "role": "Volunteer design system and front-end development",
     "stack": [

@@ -3,17 +3,15 @@
   .game-message:is(.is-ready, .is-paused) { -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
   .game-metadata { width: min(100%, 23rem); text-align: left; }
   .game-metadata__title { font: 400 clamp(1.8rem, 5vw, 3rem) / 0.95 var(--font-serif); letter-spacing: var(--type-tracking-title); }
-  .game-metadata__description { margin-top: 0.5rem; font: 400 clamp(0.625rem, 1.5vw, 0.75rem) / 1.4 var(--font-mono); color: var(--color-text-muted); }
+  .game-metadata__description { margin-top: 0.5rem; font: 400 clamp(0.75rem, 1.5vw, 0.875rem) / 1.4 var(--font-display); color: var(--color-text-muted); }
   .game-metadata > .game-credits {
     margin-top: clamp(0.5rem, 2vw, 1.25rem);
-    font-size: clamp(0.5625rem, 1.4vw, 0.6875rem);
   }
   .game-credits {
     display: grid;
     gap: 0.25rem;
     margin: 0;
-    font: var(--type-font-meta);
-    text-transform: uppercase;
+    font: 500 clamp(0.625rem, 1.4vw, 0.75rem) / 1.45 var(--font-mono);
   }
 
   .game-credits > div {
@@ -26,7 +24,7 @@
   .game-credits dt { color: var(--color-text-muted); }
   .game-credits dd {
     display: grid;
-    grid-template-columns: minmax(1ch, 1fr) minmax(0, max-content);
+    grid-template-columns: minmax(3ch, 1fr) minmax(0, max-content);
     align-items: baseline;
     gap: 0.45em;
     margin: 0;

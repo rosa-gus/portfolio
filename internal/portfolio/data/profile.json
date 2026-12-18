@@ -17,16 +17,8 @@
     "summary": "Projetos que transformam decisões em softwares objetivos e sustentáveis."
   },
   "career": {
-    "heading": "Carreira construída entre interface, sistema e produto.",
+    "heading": "Trajetória",
     "entries": [
-      {
-        "period": "2026—Agora",
-        "title": "Desenvolvimento full-stack",
-        "context": "Projeto voluntário · Abrigo do Wlad",
-        "description": "Atuação da definição do produto à interface, APIs, dados, segurança e publicação.",
-        "detailLabel": "Evidência",
-        "evidenceSlugs": ["abrigo-do-wlad"]
-      },
       {
         "period": "2025—2029",
         "title": "Engenharia de Software",
@@ -34,15 +26,22 @@
         "description": "Formação orientada à construção e evolução de sistemas de software.",
         "detailLabel": "Ênfase",
         "detail": "Arquitetura · Produto · Sistemas web"
+      },
+      {
+        "period": "2026—Agora",
+        "title": "Abrigo do Wlad",
+        "context": "Desenvolvimento full-stack · Projeto voluntário",
+        "description": "Atuação da definição do produto à interface, APIs, dados, segurança e publicação.",
+        "detailLabel": "Evidência",
+        "evidenceSlugs": ["abrigo-do-wlad"]
       }
     ]
   },
   "about": {
     "heading": "Entre estrutura\ne percepção.",
-    "lead": "Conecto interface e sistemas para criar produtos digitais por inteiro.",
+    "lead": "Sou desenvolvedor full-stack. Projeto fluxos de interface e implemento as APIs, os modelos de dados e as regras que os sustentam. Ao definir um fluxo, penso no que a pessoa precisa saber para agir e no que o sistema precisa validar, salvar e devolver em cada etapa.",
     "paragraphs": [
-      "Gosto de observar como a forma orienta a experiência: o que uma cor sugere, o que uma palavra esclarece, o que uma sequência de ações exige de quem a percorre. No desenvolvimento de software, essas escolhas têm consequências cotidianas. Podem facilitar uma tarefa, oferecer segurança diante de uma decisão ou tornar compreensível algo que antes parecia distante.",
-      "Procuro cultivar esse olhar no encontro entre engenharia, design e outros campos do conhecimento. A estética me ajuda a pensar a relação entre forma e sentido; a engenharia exige que essas intenções encontrem sustentação na prática. É desse diálogo que sigo para construir ferramentas atentas ao contexto e às pessoas que vão utilizá-las."
+      "No [Acervo](#case), documento como essas decisões mudam de um projeto para outro. Desenvolvi um aplicativo nativo para Linux integrado ao gerenciador de arquivos do GNOME. Em visão computacional, usei um modelo para sugerir a classificação de besouros a partir de fotos. Na web, desenvolvi o site público, o painel administrativo e a API de um projeto social. Também desenhei e implementei o design system que dá às duas interfaces uma base comum de componentes, com padrões de cor, tipografia e foco."
     ],
     "media": {
       "name": "Rosa-retícula",

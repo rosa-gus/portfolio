@@ -72,48 +72,53 @@ templ Window(options WindowOptions, slots WindowSlots) {
 templ windowFrame(options WindowOptions, slots WindowSlots) {
 	{{ hasRecord := !options.Inline && len(slots.Record) > 0 }}
 	if options.Decoration == "tab" {
-		@windowTitle(options, hasRecord)
+		@windowTitle(options)
 	}
 	<div class={ "window__sheet", templ.KV("document-fold", options.Decoration == "fold") }>
 		<header class="window__heading" data-window-handle>
 			if options.Decoration != "tab" {
-				@windowTitle(options, hasRecord)
+				@windowTitle(options)
 			}
+			<div class="window__heading-actions">
+				if hasRecord {
+					<button type="button" class="window__record-toggle" data-window-record-toggle aria-controls={ options.ID + "-record" } aria-haspopup="dialog" aria-expanded="false">Metadados</button>
+				}
+				<button class="window__close" type="button" data-window-close { options.CloseAttributes... }>Fechar</button>
+			</div>
 			if slots.Information != nil {
-				<div class="window__information meta-text">@slots.Information</div>
+				<div class="window__information">@slots.Information</div>
 			}
-			<button class="window__close" type="button" data-window-close { options.CloseAttributes... }>Fechar</button>
 		</header>
 		<div class="window__body" data-window-body>
 			{ children... }
 		</div>
 		if slots.Commands != nil || slots.Touch != nil || slots.Help != nil || slots.Tips != nil {
 			<div class="window__commands" data-window-commands role="group" aria-label={ "Comandos de " + options.Title }>
-				<div class="window__command-bar control-text">
-						if slots.Commands != nil {
-							<div class="window__actions">@slots.Commands</div>
-						}
+				<div class="window__command-bar">
+					if slots.Commands != nil {
+						<div class="window__actions">@slots.Commands</div>
+					}
 					if slots.Help != nil || slots.Tips != nil {
 						<div class="window__support">
 							if slots.Help != nil {
-								<button class="window__help-toggle" type="button" data-window-help-toggle aria-expanded="false" aria-controls={ options.ID + "-help" }>[CONTROLES]</button>
+								<button class="window__help-toggle" type="button" data-window-help-toggle aria-expanded="false" aria-controls={ options.ID + "-help" }>Controles</button>
 							}
 							if slots.Tips != nil {
-								<button class="window__help-toggle" type="button" data-window-tips-toggle aria-expanded="false" aria-controls={ options.ID + "-tips" }>[DICAS]</button>
+								<button class="window__help-toggle" type="button" data-window-tips-toggle aria-expanded="false" aria-controls={ options.ID + "-tips" }>Dicas</button>
 							}
 						</div>
 					}
 				</div>
-					if slots.Touch != nil {
-						<div class="window__touch">@slots.Touch</div>
-					}
+				if slots.Touch != nil {
+					<div class="window__touch">@slots.Touch</div>
+				}
 				if slots.Help != nil || slots.Tips != nil {
 					<div class="window__support-panels" data-window-support-panels>
 						if slots.Help != nil {
-							<div class="window__help meta-text" id={ options.ID + "-help" } data-window-help hidden>@slots.Help</div>
+							<div class="window__help" id={ options.ID + "-help" } data-window-help hidden>@slots.Help</div>
 						}
 						if slots.Tips != nil {
-							<div class="window__help meta-text" id={ options.ID + "-tips" } data-window-tips hidden>@slots.Tips</div>
+							<div class="window__help" id={ options.ID + "-tips" } data-window-tips hidden>@slots.Tips</div>
 						}
 					</div>
 				}
@@ -122,21 +127,13 @@ templ windowFrame(options WindowOptions, slots WindowSlots) {
 	</div>
 }
 
-templ windowTitle(options WindowOptions, hasRecord bool) {
-	<h2 class="window__title" id={ options.ID + "-title" } { options.TitleAttributes... }>
-		if hasRecord {
-			<span class="window__title-text">{ options.Title }</span>
-			<button type="button" class="window__record-toggle" data-window-record-toggle aria-describedby={ options.ID + "-record-description" } aria-controls={ options.ID + "-record" } aria-haspopup="dialog" aria-expanded="false">{ options.Title }</button>
-			<span id={ options.ID + "-record-description" } hidden>Abre os metadados</span>
-		} else {
-			{ options.Title }
-		}
-	</h2>
+templ windowTitle(options WindowOptions) {
+	<h2 class="window__title" id={ options.ID + "-title" } { options.TitleAttributes... }>{ options.Title }</h2>
 }
 
 templ windowRecord(id string, fields []windowRecordField) {
-	<dialog id={ id } class="window window--record" data-window-record data-window-decoration="tab" aria-labelledby={ id + "-title" }>
-		@windowFrame(WindowOptions{ID: id, Title: "metadados", Decoration: "tab", CloseAttributes: templ.Attributes{"aria-label": "Fechar metadados"}}, WindowSlots{}) {
+	<dialog id={ id } class="window window--record" data-window-record aria-labelledby={ id + "-title" }>
+		@windowFrame(WindowOptions{ID: id, Title: "Metadados", CloseAttributes: templ.Attributes{"aria-label": "Fechar metadados"}}, WindowSlots{}) {
 			<dl class="window__record-fields">
 				for _, field := range fields {
 					<div>
@@ -145,7 +142,7 @@ templ windowRecord(id string, fields []windowRecordField) {
 							if field.Date != "" {
 								<time datetime={ field.Date }>{ documentDateLabel(field.Date) }</time>
 							} else if field.URL != "" {
-								<a class="text-action" href={ externalURL(field.URL) } target="_blank" rel="noreferrer">{ field.Value }<span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span></a>
+								<a href={ externalURL(field.URL) } target="_blank" rel="noreferrer">{ field.Value }<span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span></a>
 							} else {
 								{ field.Value }
 							}

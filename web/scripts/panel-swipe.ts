@@ -93,7 +93,8 @@ export const initializePanelSwipe = ({ stage, panels, navigate }: SwipeOptions) 
     if (timer) return;
     reset();
     if (!(event.target instanceof Element) ||
-      event.target.closest('a, button, input, select, textarea, summary, [contenteditable], [data-archive-carousel], [data-archive-floating]') ||
+      event.target.closest('a, button, input, select, textarea, summary, [contenteditable], [data-archive-carousel], [data-archive-floating], [data-archive-reader-cartridge]') ||
+      event.target.closest('[data-axis="horizontal"][data-scrollable]') ||
       document.querySelector('dialog[open], [data-archive-floating]:not([hidden])') ||
       window.getSelection()?.toString()) return;
     const touch = event.touches[0];

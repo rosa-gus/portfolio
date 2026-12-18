@@ -37,7 +37,7 @@ func TestHomeRendersProjectArchive(t *testing.T) {
 			Cover: "cover",
 			Items: []portfolio.ProjectImage{
 				{ID: "cover", Src: "/projects/example/cover.png", Width: 1200, Height: 800},
-				{ID: "detail", Src: "/projects/example/detail.png", Width: 900, Height: 600},
+				{ID: "detail", Src: "/projects/example/detail.png", Label: "Detalhe", Width: 900, Height: 600},
 			},
 		},
 	}
@@ -65,6 +65,22 @@ func TestHomeRendersProjectArchive(t *testing.T) {
 	assertContains(t, html, `href="/portfolio/case/example-project"`)
 	assertContains(t, html, `data-archive-files="interfaces"`)
 	assertContains(t, html, `data-archive-file="example-project"`)
+	assertContains(t, html, `data-archive-project="example-project" data-archive-in-reader`)
+	assertContains(t, html, `data-archive-reader data-state="loaded"`)
+	assertContains(t, html, `lang="en">Archive Reader</span>`)
+	assertContains(t, html, `data-archive-reader-cartridge><img src="/portfolio/projects/covers/example-project.webp"`)
+	assertNotContains(t, html, `data-archive-reader-eject`)
+	assertContains(t, html, `data-archive-reader-empty aria-labelledby="archive-reader-title" tabindex="-1" hidden`)
+	assertContains(t, html, `class="archive-reader__diamond" aria-hidden="true"><span>A</span><span>R C H</span>`)
+	assertContains(t, html, `<span class="archive-reader__guide" aria-hidden="true"></span></section>`)
+	assertContains(t, html, `<template data-archive-reader-preview><img src="/portfolio/projects/covers/example-project.webp"`)
+	cover := strings.Index(html, `data-archive-carousel-label="Capa"`)
+	summary := strings.Index(html, `<header class="project-archive__case-summary">`)
+	actions := strings.Index(html, `data-archive-case-link`)
+	detail := strings.Index(html, `data-archive-carousel-label="Detalhe"`)
+	if cover < 0 || summary <= cover || actions <= summary || detail <= actions || strings.Count(html, `class="project-archive__case-summary"`) != 1 {
+		t.Fatal("the project summary and links must appear in the cover slide only")
+	}
 	if got, want := strings.Count(html, "data-archive-file=\"example-project\""), 1; got != want {
 		t.Errorf("archive file references = %d, want %d", got, want)
 	}
@@ -95,6 +111,7 @@ func TestHomeArchiveUsesCatalogOrderAndOnlyVisiblePopups(t *testing.T) {
 	html := output.String()
 	assertContains(t, html, `3 itens`)
 	assertContains(t, html, `project-archive--empty-cases`)
+	assertNotContains(t, html, `data-archive-reader`)
 	assertContains(t, html, `href="/portfolio/article/article"`)
 	assertContains(t, html, `data-document-note="visible"`)
 	assertNotContains(t, html, `data-document-note="hidden"`)

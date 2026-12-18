@@ -6,6 +6,10 @@ import (
 )
 
 templ ProjectArchive(archive portfolio.Archive, basePath string) {
+	{{ var highlighted portfolio.Project }}
+	if len(archive.Projects) > 0 {
+		{{ highlighted = archive.Projects[0] }}
+	}
 	<div class={ templ.KV("project-archive", true), templ.KV("project-archive--empty-cases", len(archive.Projects) == 0) } data-project-archive aria-label="Arquivo de projetos">
 		<div class="project-archive__workspace">
 			<header class="project-archive__toolbar">
@@ -24,7 +28,7 @@ templ ProjectArchive(archive portfolio.Archive, basePath string) {
 			@ScrollArea("Documentos do portfólio", "vertical") {
 				<div class="project-archive__surface" data-archive-surface role="group" aria-label="Itens do acervo">
 					for _, item := range archive.Items {
-						@ArchiveItem(item, basePath)
+						@ArchiveItem(item, basePath, highlighted.Slug)
 					}
 				</div>
 			}
@@ -33,6 +37,34 @@ templ ProjectArchive(archive portfolio.Archive, basePath string) {
 		<div class="project-archive__cases" aria-live="polite">
 			for index, project := range archive.Projects {
 				@ArchiveCase(project, archive.Projects, index, basePath)
+			}
+			if highlighted.Slug != "" {
+				<section class="project-archive__reader-empty" data-archive-reader-empty aria-labelledby="archive-reader-title" tabindex="-1" hidden>
+					<div class="archive-reader__intro">
+						<div class="archive-reader__diamond" aria-hidden="true">
+							for _, row := range folioGlyphRows("ARCHIVE READER") {
+								<span>{ row }</span>
+							}
+						</div>
+						<p>
+							<span class="archive-reader__hint--drag">Arraste um projeto até o leitor ou selecione-o na grade.</span>
+							<span class="archive-reader__hint--select">Selecione um projeto na grade.</span>
+						</p>
+					</div>
+					<span class="archive-reader__guide" aria-hidden="true"></span>
+				</section>
+				<div class="archive-reader" data-archive-reader data-state="loaded" role="group" aria-labelledby="archive-reader-title" title="Archive Reader">
+					<span id="archive-reader-title" class="visually-hidden" lang="en">Archive Reader</span>
+					<span class="archive-reader__mark" aria-hidden="true"></span>
+					<span class="archive-reader__slot" aria-hidden="true">
+						<span class="archive-reader__slot-window">
+							<span class="archive-reader__cartridge" data-archive-reader-cartridge>
+								@archiveProjectThumbnail(highlighted, basePath)
+							</span>
+						</span>
+					</span>
+					<span class="archive-reader__status" data-archive-reader-status aria-hidden="true"></span>
+				</div>
 			}
 		</div>
 		<button

@@ -17,10 +17,11 @@
   --color-surface-active: light-dark(#302027, #eadadd);
   --color-text-active: light-dark(#ecdee1, #0a0a09);
   --color-border-active: var(--color-surface-active);
-  --color-shadow-offset: light-dark(#302027, #000);
+  --color-shadow-offset: light-dark(rgb(48 32 39 / 0.36), rgb(0 0 0 / 0.64));
   --color-text-on-media: #f4f4f0;
   --color-text-on-media-muted: rgba(244, 244, 240, 0.72);
   --color-text-on-media-subtle: rgba(244, 244, 240, 0.42);
+  --color-active-marker: light-dark(#963c49, #ff8e92);
   --radius-media: 2px;
 
   /* Type roles */
