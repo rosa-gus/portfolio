@@ -3,6 +3,7 @@ package views
 import (
 	"strings"
 
+	app "portfolio"
 	"portfolio/internal/portfolio"
 	"portfolio/internal/sitepath"
 )
@@ -218,7 +219,7 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 									}
 									if profile.Contact.SourceURL != "" {
 										<a href={ externalURL(profile.Contact.SourceURL) } target="_blank" rel="noreferrer">
-											Código-fonte
+											{ "Código-fonte (v. " + app.Version() + ")" }
 											<span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span>
 										</a>
 									}
