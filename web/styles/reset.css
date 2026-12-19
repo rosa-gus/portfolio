@@ -51,11 +51,11 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-emphasis);
   outline-offset: 4px;
 }
 
 ::selection {
-  background: var(--color-surface-active);
+  background: var(--color-active);
   color: var(--color-text-active);
 }

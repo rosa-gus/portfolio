@@ -75,11 +75,12 @@ Use semantic theme tokens directly: `--color-surface-*`, `--color-text-*`,
 and `--color-border-*`. Avoid paper/ink aliases and component-specific theme
 colors.
 
-Selected controls use `--color-surface-active` with `--color-text-active`.
-Selection expressed through a border uses `--color-border-active`. These roles
-also cover text selection and navigation swipe transitions. Light mode uses
-deep rose with light text; dark mode uses pale rose with dark text.
+Use `--color-text-primary` for main content, `--color-text-secondary` for
+supporting copy and metadata with more contrast, and `--color-text-muted` for
+lower-emphasis text. Use `--color-emphasis` for emphasized links and focus rings.
 
-Offset window shadows use `--color-shadow-offset`, independently of active
-states. Selecting an item does not require adding a fill where its existing
-indicator is an underline, marker, or border.
+Use `--color-active` for selected controls, borders, text selection, and active
+navigation. Pair it with `--color-text-active` when the active color is a fill.
+Light mode uses deep rose with light text. Dark mode uses pale rose with dark text.
+
+Define window shadows and media scrims in the components where they are used.

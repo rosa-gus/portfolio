@@ -65,8 +65,9 @@
 }
 
 .stage .is-home-swipe-active {
+  --home-swipe-shadow: light-dark(rgb(54 41 48 / 0.16), rgb(0 0 0 / 0.32));
   z-index: 1;
-  box-shadow: 0.6rem 0 1.8rem var(--color-shadow), -0.6rem 0 1.8rem var(--color-shadow);
+  box-shadow: 0.6rem 0 1.8rem var(--home-swipe-shadow), -0.6rem 0 1.8rem var(--home-swipe-shadow);
 }
 
 .stage .about-panel:is(.is-home-swipe-active, .is-home-swipe-preview) {
@@ -141,36 +142,34 @@
 }
 
 .command-bar {
-  --command-label-color: var(--color-text-muted);
   z-index: 2;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: auto;
   justify-self: center;
-  background: var(--color-chrome);
+  background: light-dark(rgb(236 222 225 / 0.92), rgb(10 10 9 / 0.92));
   font: var(--type-font-action);
 }
 
 .site-shell.is-about-current .command-bar {
-  --command-label-color: var(--color-text-on-media-muted);
   text-shadow: 0 1px 0.35em #000;
 }
 
 .command-bar a {
   position: relative;
   padding: 0.75rem clamp(0.85rem, 1.8vw, 1.65rem);
-  color: var(--command-label-color);
+  color: var(--color-text-secondary);
 }
 
 .command-bar a.is-current {
-  color: var(--color-surface-active);
+  color: var(--color-active);
 }
 
 .command-bar a.is-swipe-target {
   color: color-mix(
     in srgb,
-    var(--color-surface-active) var(--command-swipe-progress, 0%),
-    var(--command-label-color)
+    var(--color-active) var(--command-swipe-progress, 0%),
+    var(--color-text-secondary)
   );
   transition: color var(--command-swipe-duration, 0ms) cubic-bezier(0.2, 0.65, 0.3, 1);
 }

@@ -102,11 +102,12 @@
   top: calc(var(--project-header-height) + var(--project-note-top));
   left: var(--page-gutter);
   width: 10rem;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 
 .project-note__index-label {
   margin-bottom: 1.25rem;
+  color: var(--color-text-muted);
 }
 
 .project-note__index-links {
@@ -361,15 +362,19 @@
   text-transform: uppercase;
 }
 
+.project-gallery__description {
+  color: var(--color-text-secondary);
+}
+
 .project-gallery__note {
   padding: 0.65rem 0.85rem;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font: 400 0.75rem/1.4 var(--font-mono);
   letter-spacing: 0.02em;
 }
 
 .project-gallery__note span {
-  color: var(--color-text-primary);
+  color: var(--color-text-muted);
   font-weight: 500;
 }
 
@@ -393,7 +398,7 @@
 }
 
 .project-gallery__controls [data-gallery-counter] {
-  color: var(--color-accent);
+  color: var(--color-emphasis);
 }
 
 .project-gallery__controls button:disabled {
@@ -592,7 +597,7 @@
 }
 
 .project-content__prose a {
-  color: var(--color-accent);
+  color: var(--color-emphasis);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -694,6 +699,7 @@
 .project-image-viewer__note {
   width: min(100%, 65ch);
   margin-inline: auto;
+  color: var(--color-text-secondary);
   text-align: center;
   font-size: 0.95rem;
   line-height: 1.5;
@@ -704,7 +710,6 @@
 }
 
 .project-image-viewer__note {
-  color: var(--color-text-muted);
   font-size: 0.8rem;
 }
 
