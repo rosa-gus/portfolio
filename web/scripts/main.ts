@@ -1,6 +1,5 @@
 import "@fontsource-variable/instrument-sans/standard.css";
 import "@fontsource-variable/instrument-sans/standard-italic.css";
-import "@fontsource/instrument-serif/400.css";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "../styles/fonts.css";
@@ -57,9 +56,6 @@ const themeButton = document.querySelector<HTMLButtonElement>(
 const themeColor = document.querySelector<HTMLMetaElement>(
   'meta[name="theme-color"]',
 );
-const themeIcons = Array.from(
-  document.querySelectorAll<HTMLLinkElement>("[data-theme-icon]"),
-);
 
 const isThemePreference = (
   value: string | undefined | null,
@@ -87,10 +83,10 @@ const resolveTheme = (preference: ThemePreference): Theme =>
 
 const preferenceLabel = (preference: ThemePreference) =>
   preference === "system"
-    ? "SISTEMA"
+    ? "Automático"
     : preference === "light"
-      ? "CLARO"
-      : "ESCURO";
+      ? "Claro"
+      : "Escuro";
 
 const applyTheme = (preference: ThemePreference) => {
   const theme = resolveTheme(preference);
@@ -101,7 +97,7 @@ const applyTheme = (preference: ThemePreference) => {
     const currentIndex = themePreferenceOrder.indexOf(preference);
     const nextPreference =
       themePreferenceOrder[(currentIndex + 1) % themePreferenceOrder.length];
-    themeButton.textContent = `[${preferenceLabel(preference)}]`;
+    themeButton.textContent = preferenceLabel(preference);
     themeButton.setAttribute(
       "aria-label",
       `Tema atual: ${preferenceLabel(preference).toLocaleLowerCase("pt-BR")}${preference === "system" ? ` (${preferenceLabel(theme).toLocaleLowerCase("pt-BR")})` : ""}. Ativar modo ${preferenceLabel(nextPreference).toLocaleLowerCase("pt-BR")}`,
@@ -110,9 +106,6 @@ const applyTheme = (preference: ThemePreference) => {
 
   if (themeColor)
     themeColor.content = theme === "light" ? "#eee9de" : "#0a0a09";
-  themeIcons.forEach((icon) => {
-    icon.media = icon.dataset.themeIcon === theme ? "all" : "not all";
-  });
 };
 
 const persistThemePreference = (preference: ThemePreference) => {
@@ -152,13 +145,12 @@ let aboutPlayRequest = 0;
 
 const updateAboutControl = (playing: boolean) => {
   if (!aboutPlayButton) return;
-  aboutPlayButton.textContent = playing ? "[*] REPRODUZINDO" : "[ ] REPRODUZIR";
-  aboutPlayButton.setAttribute("aria-pressed", String(playing));
+  aboutPlayButton.textContent = playing ? "Pausar" : "Reproduzir";
   aboutPlayButton.setAttribute(
     "aria-label",
     playing
-      ? "Pausar o vídeo ensaio"
-      : "Reproduzir o vídeo ensaio desde o início",
+      ? "Pausar o vídeo-ensaio"
+      : "Reproduzir o vídeo-ensaio desde o início",
   );
 };
 
@@ -261,7 +253,7 @@ const initialArchiveItem = archiveOpenID
   ? Array.from(document.querySelectorAll<HTMLButtonElement>(
     "#case [data-archive-surface] button[data-archive-id]:is([data-window-trigger], [data-archive-folder], [data-archive-project])",
   )).find((item) =>
-    item.dataset.archiveId === archiveOpenID && !item.disabled && !item.closest("[hidden]"),
+    item.dataset.archiveId === archiveOpenID && !item.disabled && !item.closest("[hidden]:not(#case)"),
   )
   : undefined;
 
@@ -280,7 +272,10 @@ initializePanelNavigation({
     }
     if (panelID === "about") activateAboutMedia();
     else deactivateAboutMedia();
-    if (panelID === "case" && !initialArchiveItem) stopSociety = initializeSociety();
+    if (panelID === "case") {
+      projectArchive.onShow();
+      if (!initialArchiveItem) stopSociety = initializeSociety();
+    }
   },
 });
 

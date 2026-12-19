@@ -39,7 +39,7 @@ export const initializeContactCopy = () => {
 
   let resetTimer: number | undefined;
   const reset = () => {
-    button.textContent = "[COPIAR]";
+    button.textContent = "Copiar";
     status.textContent = "";
   };
 
@@ -47,10 +47,10 @@ export const initializeContactCopy = () => {
     window.clearTimeout(resetTimer);
     try {
       await copyText(email);
-      button.textContent = "[COPIADO]";
+      button.textContent = "Copiado";
       status.textContent = "E-mail copiado para a área de transferência.";
     } catch {
-      button.textContent = "[TENTE NOVAMENTE]";
+      button.textContent = "Tente novamente";
       status.textContent =
         "Não foi possível copiar. Selecione o endereço acima.";
     }

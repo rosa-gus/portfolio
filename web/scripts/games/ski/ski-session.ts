@@ -181,12 +181,9 @@ export const createSkiSession = (dialog: HTMLDialogElement) => {
       balanceHint,
       reducedMotion.matches,
     );
-    setText(
-      distance,
-      `${String(Math.floor(game.distance)).padStart(4, "0")} m`,
-    );
-    setText(record, `${String(best).padStart(4, "0")} m`);
-    setText(score, String(game.score).padStart(4, "0"));
+    setText(distance, `${formatResult.format(Math.floor(game.distance))} m`);
+    setText(record, `${formatResult.format(best)} m`);
+    setText(score, formatResult.format(game.score));
     const labels = {
       ready: "Uma pista pela frente.",
       running: "",
@@ -225,10 +222,10 @@ export const createSkiSession = (dialog: HTMLDialogElement) => {
       resultRecord.classList.toggle("is-new-record", improvement > 0);
     }
     const actions = {
-      ready: "[INICIAR]",
-      running: "[PAUSAR]",
-      paused: "[CONTINUAR]",
-      over: "[NOVA DESCIDA]",
+      ready: "Iniciar",
+      running: "Pausar",
+      paused: "Continuar",
+      over: "Nova descida",
     };
     setText(toggle, actions[game.phase]);
     toggle.disabled = capturing();
@@ -386,8 +383,8 @@ export const createSkiSession = (dialog: HTMLDialogElement) => {
     muted = !muted;
     audio.setMuted(muted);
     if (!muted) audio.unlock();
-    sound.setAttribute("aria-pressed", String(muted));
-    setText(sound, muted ? "[SOM DESLIGADO]" : "[SOM LIGADO]");
+    sound.setAttribute("aria-pressed", String(!muted));
+    setText(sound, muted ? "Som desligado" : "Som ligado");
   });
   dialog.addEventListener("popup:closing", pause);
   dialog.addEventListener("window:help", pause);

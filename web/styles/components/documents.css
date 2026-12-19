@@ -4,15 +4,11 @@
   width: 3.75rem;
   height: 4.5rem;
   padding: 0.55rem;
-  align-content: start;
+  align-content: center;
   justify-items: start;
   gap: 0.65rem;
   border-width: 1px;
   color: var(--color-text-muted);
-}
-
-.document-icon__format {
-  font: 500 0.65rem / 1 var(--font-mono);
 }
 
 .document-icon__lines {
@@ -108,7 +104,7 @@
 }
 
 .article-page__heading h1 {
-  font: 400 clamp(1.625rem, 2.4vw, 1.75rem) / 1.25 var(--font-serif);
+  font: 400 clamp(1.625rem, 2.4vw, 1.75rem) / 1.25 var(--font-display);
   overflow-wrap: anywhere;
 }
 

@@ -1,0 +1,37 @@
+package views
+
+import "portfolio/internal/portfolio"
+
+templ HomePanel(profile portfolio.ProfileContent, basePath string) {
+	<section class="content-panel home is-current" id="home" data-panel aria-labelledby="home-title">
+		<div class="home__flower" aria-hidden="true" data-panel-background></div>
+		<div class="home__reading-area">
+			<div class="home__composition">
+				<h1 id="home-title" class="home__name">
+					@identityMark(basePath)
+					<span class="home__name-text">
+						<span>{ profile.Identity.DisplayName }</span>
+						<span class="home__name-description">acervo e portfólio</span>
+					</span>
+				</h1>
+				<p class="home__intro">
+					{ profile.Introduction.Heading + " " }
+					<a data-panel-target="about" href="#about">Saiba mais sobre mim</a>.
+				</p>
+				<p class="home__practice">
+					{ "Minha " }<a data-panel-target="career" href="#career">trajetória</a>{ " passa por interfaces, APIs e automações. Se quiser conversar, " }<a data-panel-target="contact" href="#contact">entre em contato</a>.
+				</p>
+				<p class="home__archive">
+					{ "No " }<a data-panel-target="case" href="#case">acervo</a>{ ", reúno projetos de software, notas sobre como foram feitos e alguns joguinhos." }
+				</p>
+			</div>
+		</div>
+	</section>
+}
+
+templ identityMark(basePath string) {
+	<span class="identity__mark" aria-hidden="true">
+		<img class="identity__mark-image identity__mark-image--light" src={ siteURL(basePath, "/favicon/favicon-32x32.png") } width="32" height="32" alt=""/>
+		<img class="identity__mark-image identity__mark-image--dark" src={ siteURL(basePath, "/favicon/dark/favicon-32x32.png") } width="32" height="32" alt=""/>
+	</span>
+}

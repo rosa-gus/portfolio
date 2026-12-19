@@ -5,7 +5,7 @@ import "portfolio/internal/portfolio"
 templ SnakeGame(repository string) {
 	{{ app := portfolio.AppBySlug("snake") }}
 	@Window(WindowOptions{
-		ID: "snake-game", Title: "snake.ts", Class: "snake-game", Width: "26rem", Decoration: "tab",
+		ID: "snake-game", Title: "Snake", Class: "snake-game", Width: "26rem",
 		Attributes: templ.Attributes{"data-popup": "snake"},
 	}, WindowSlots{Information: snakeInformation(), Commands: snakeCommands(), Touch: snakeTouch(), Help: snakeHelp(), Record: appRecord(app, repository)}) {
 		<div class="window__media snake-game__board" data-window-media>
@@ -23,11 +23,15 @@ templ SnakeGame(repository string) {
 }
 
 templ snakeInformation() {
-	<span>PONTOS <strong data-snake-score>000</strong></span><span>RECORDE <strong data-snake-best>000</strong></span>
+	<span><strong data-snake-score>0</strong> pontos</span>
+	<span class="inline-divider" aria-hidden="true"></span>
+	<span>Recorde <strong data-snake-best>0</strong></span>
 }
 
 templ snakeCommands() {
-	<button type="button" data-snake-toggle disabled>[INICIAR]</button><button type="button" data-snake-restart hidden>[REINICIAR]</button><button type="button" data-snake-sound aria-label="Silenciar o jogo" aria-pressed="false" disabled>[SOM LIGADO]</button>
+	<button type="button" class="window__primary-action" data-snake-toggle disabled>Iniciar</button>
+	<button type="button" data-snake-restart hidden>Reiniciar</button>
+	<button type="button" data-snake-sound aria-label="Som" aria-pressed="true" disabled>Som ligado</button>
 }
 
 templ snakeTouch() {
@@ -41,6 +45,6 @@ templ snakeTouch() {
 
 templ snakeHelp() {
 	<p><kbd>@ArrowGlyph("left") @ArrowGlyph("up") @ArrowGlyph("down") @ArrowGlyph("right")<span>/ WASD</span></kbd><span>Mover a cobra</span></p>
-	<p><kbd>ESPAÇO</kbd><span>Pausar o jogo</span></p>
+	<p><kbd>Espaço</kbd><span>Pausar o jogo</span></p>
 	<p>Quadrado: comida. Contorno: bônus. Chapéu: bruxa.</p>
 }

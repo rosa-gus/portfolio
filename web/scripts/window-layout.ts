@@ -36,7 +36,7 @@ type SupportPanel = ReturnType<typeof supportPanels>[number];
 const pinSupportTop = (root: HTMLElement, top: number, height: number) => {
   if (!(root instanceof HTMLDialogElement) || root.classList.contains("is-positioned")) return;
   const marginTop = root.dataset.windowDecoration === "tab" ? 40 : 16;
-  const limit = Math.max(marginTop, window.innerHeight - height - 23);
+  const limit = Math.max(marginTop, window.innerHeight - height - 21);
   root.style.setProperty("--window-support-top", `${Math.min(limit, Math.max(marginTop, top))}px`);
   root.classList.add("is-support-pinned");
 };

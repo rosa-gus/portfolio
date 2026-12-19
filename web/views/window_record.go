@@ -24,11 +24,15 @@ func noteRecord(document portfolio.Document) []windowRecordField {
 	if document.UpdatedAt != "" {
 		fields = append(fields, windowRecordField{Label: "Última edição", Date: document.UpdatedAt})
 	}
-	return appendRecordMetadata(fields, document.Metadata)
+	fields = appendRecordMetadata(fields, document.Metadata)
+	if len(fields) == 0 {
+		return nil
+	}
+	return append([]windowRecordField{{Label: "Formato", Value: "Markdown"}}, fields...)
 }
 
 func appRecord(app portfolio.App, repository string) []windowRecordField {
-	var fields []windowRecordField
+	fields := []windowRecordField{{Label: "Linguagem", Value: "TypeScript"}}
 	if app.PublishedAt != "" {
 		fields = append(fields, windowRecordField{Label: "Publicado", Date: app.PublishedAt})
 	}

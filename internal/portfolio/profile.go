@@ -15,10 +15,8 @@ type ProfileContent struct {
 }
 
 type ProfileIdentity struct {
-	Name              string `json:"name"`
-	DisplayName       string `json:"displayName"`
-	Profession        string `json:"profession"`
-	ProfessionalTitle string `json:"professionalTitle"`
+	Name        string `json:"name"`
+	DisplayName string `json:"displayName"`
 }
 
 type ProfileSEO struct {
@@ -28,10 +26,7 @@ type ProfileSEO struct {
 }
 
 type ProfileIntroduction struct {
-	ShowAvailability bool   `json:"showAvailability"`
-	Availability     string `json:"availability"`
-	Heading          string `json:"heading"`
-	Summary          string `json:"summary"`
+	Heading string `json:"heading"`
 }
 
 type ProfileCareer struct {
@@ -44,7 +39,6 @@ type ProfileCareerEntry struct {
 	Title         string   `json:"title"`
 	Context       string   `json:"context"`
 	Description   string   `json:"description"`
-	DetailLabel   string   `json:"detailLabel"`
 	Detail        string   `json:"detail,omitempty"`
 	EvidenceSlugs []string `json:"evidenceSlugs,omitempty"`
 }
@@ -57,17 +51,15 @@ type ProfileAbout struct {
 }
 
 type ProfileMediaStudy struct {
-	Name        string `json:"name"`
-	Author      string `json:"author"`
-	AuthorURL   string `json:"authorURL"`
-	Summary     string `json:"summary"`
-	Palette     string `json:"palette"`
-	Version     string `json:"version"`
-	ExploreURL  string `json:"exploreURL"`
-	SourceURL   string `json:"sourceURL"`
-	Label       string `json:"label"`
-	Description string `json:"description"`
-	Technique   string `json:"technique"`
+	Name       string `json:"name"`
+	Author     string `json:"author"`
+	AuthorURL  string `json:"authorURL"`
+	Summary    string `json:"summary"`
+	Palette    string `json:"palette"`
+	Version    string `json:"version"`
+	ExploreURL string `json:"exploreURL"`
+	SourceURL  string `json:"sourceURL"`
+	Technique  string `json:"technique"`
 }
 
 var Profile = mustLoadProfile()

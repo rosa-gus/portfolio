@@ -10,13 +10,18 @@ type ScrollAreaState = {
 
 const scrollAreas = new WeakMap<HTMLElement, ScrollAreaState>();
 
-const updateScrollArea = (root: HTMLElement, viewport: HTMLElement) => {
+const updateScrollArea = (root: HTMLElement, viewport: HTMLElement, startAtEnd: boolean) => {
   const vertical = root.dataset.axis === "vertical";
   const scrollSize = vertical ? viewport.scrollHeight : viewport.scrollWidth;
   const clientSize = vertical ? viewport.clientHeight : viewport.clientWidth;
-  const position = vertical ? viewport.scrollTop : viewport.scrollLeft;
   const maximumScroll = Math.max(0, scrollSize - clientSize);
-  const hasOverflow = maximumScroll > scrollThreshold;
+  const hasOverflow = clientSize > 0 && maximumScroll > scrollThreshold;
+  if (hasOverflow && startAtEnd) {
+    viewport.scrollTo(vertical
+      ? { top: maximumScroll, behavior: "instant" }
+      : { left: maximumScroll, behavior: "instant" });
+  }
+  const position = vertical ? viewport.scrollTop : viewport.scrollLeft;
 
   root.toggleAttribute("data-scrollable", hasOverflow);
   root.toggleAttribute(
@@ -27,6 +32,7 @@ const updateScrollArea = (root: HTMLElement, viewport: HTMLElement) => {
     "data-scroll-end",
     hasOverflow && position < maximumScroll - scrollThreshold,
   );
+  return hasOverflow;
 };
 
 const connectScrollArea = (root: HTMLElement) => {
@@ -37,9 +43,29 @@ const connectScrollArea = (root: HTMLElement) => {
   );
   if (!viewport) return;
 
-  const update = () => updateScrollArea(root, viewport);
+  const startsAtEnd = root.dataset.scrollInitial === "end";
+  let needsInitialPosition = startsAtEnd;
+  const controls = root.querySelectorAll<HTMLButtonElement>(":scope > [data-scroll-step]");
+  const update = () => {
+    const hasOverflow = updateScrollArea(root, viewport, needsInitialPosition);
+    needsInitialPosition = startsAtEnd && !hasOverflow;
+    controls.forEach((control) => {
+      const edge = control.dataset.scrollStep === "previous" ? "start" : "end";
+      control.setAttribute("aria-disabled", String(!root.hasAttribute(`data-scroll-${edge}`)));
+    });
+  };
   const resizeObserver = new ResizeObserver(update);
   const mutationObserver = new MutationObserver(update);
+
+  controls.forEach((control) => {
+    control.onclick = () => {
+      if (control.getAttribute("aria-disabled") === "true") return;
+      const direction = control.dataset.scrollStep === "previous" ? -1 : 1;
+      const step = viewport.firstElementChild?.firstElementChild?.getBoundingClientRect().width
+        || viewport.clientWidth;
+      viewport.scrollBy({ left: direction * step });
+    };
+  });
 
   viewport.addEventListener("scroll", update, { passive: true });
   resizeObserver.observe(viewport);
@@ -68,6 +94,9 @@ const disconnectScrollArea = (root: HTMLElement) => {
   if (!state) return;
 
   state.viewport.removeEventListener("scroll", state.update);
+  root.querySelectorAll<HTMLButtonElement>(":scope > [data-scroll-step]").forEach((control) => {
+    control.onclick = null;
+  });
   state.resizeObserver.disconnect();
   state.mutationObserver.disconnect();
   scrollAreas.delete(root);

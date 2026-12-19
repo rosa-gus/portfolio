@@ -205,7 +205,7 @@ func TestProjectNoteRendersOnlyItsConfiguredSections(t *testing.T) {
 	}
 	for index, section := range want {
 		assertContains(t, rendered, fmt.Sprintf(
-			`href="#project-example-note-%s" data-project-anchor="%s"><span class="project-note__number">%02d</span><span>%s</span>`,
+			`href="#project-example-note-%s" data-project-anchor="%s"><span class="project-note__number">%d</span><span>%s</span>`,
 			section.id, section.id, index+1, section.title,
 		))
 	}

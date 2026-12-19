@@ -22,4 +22,19 @@ templ siteIcons(basePath string) {
 	<link rel="apple-touch-icon" sizes="152x152" href={ siteURL(basePath, "/favicon/apple-touch-icon-152x152.png") }/>
 	<link rel="apple-touch-icon" sizes="167x167" href={ siteURL(basePath, "/favicon/apple-touch-icon-167x167.png") }/>
 	<link rel="apple-touch-icon" sizes="180x180" href={ siteURL(basePath, "/favicon/apple-touch-icon-180x180.png") }/>
+	<script>
+		(() => {
+			const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+			const icons = document.querySelectorAll("[data-theme-icon]");
+			const updateIcons = () => {
+				const theme = systemTheme.matches ? "dark" : "light";
+				icons.forEach((icon) => {
+					// Some browsers ignore media queries on favicon links.
+					icon.rel = icon.dataset.themeIcon === theme ? "icon" : "";
+				});
+			};
+			updateIcons();
+			systemTheme.addEventListener("change", updateIcons);
+		})();
+	</script>
 }

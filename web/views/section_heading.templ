@@ -1,15 +1,5 @@
 package views
 
-templ EditorialHeading(id string, heading string, primary bool) {
-	<header class="editorial-heading">
-		if primary {
-			<h1 class="editorial-heading__eyebrow" id={ id }>{ heading }</h1>
-		} else {
-			<h2 class="editorial-heading__eyebrow" id={ id }>{ heading }</h2>
-		}
-	</header>
-}
-
 templ SectionHeading(id string, title string, description string, primary bool, breakAfter ...string) {
 	<header class={ sectionHeadingClass(primary) }>
 		if primary {

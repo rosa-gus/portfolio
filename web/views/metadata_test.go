@@ -83,8 +83,7 @@ func TestProjectMetadataDescriptionFallback(t *testing.T) {
 func testProfile() portfolio.ProfileContent {
 	return portfolio.ProfileContent{
 		Identity: portfolio.ProfileIdentity{
-			Name:              "Example Person",
-			ProfessionalTitle: "Software Developer",
+			Name: "Example Person",
 		},
 		SEO: portfolio.ProfileSEO{Title: "Example Person · Portfolio"},
 	}

@@ -10,7 +10,6 @@ import (
 	"github.com/a-h/templ"
 	"portfolio/internal/portfolio"
 	"portfolio/internal/sitepath"
-	"portfolio/web"
 )
 
 func sectionHeadingClass(primary bool) string {
@@ -102,17 +101,6 @@ func projectArchiveImages(project portfolio.Project) []portfolio.ProjectImage {
 	return images
 }
 
-func featuredTechnologyLabel(technology string) string {
-	labels := map[string]string{
-		"Cloudflare Workers": "Workers",
-		"TypeScript":         "TS",
-	}
-	if label, ok := labels[technology]; ok {
-		return label
-	}
-	return technology
-}
-
 func imageDimension(value int) string {
 	return strconv.Itoa(value)
 }
@@ -148,10 +136,6 @@ func projectFolioGlyphRows(project portfolio.Project) []string {
 
 func folioGlyphRows(identifier string) []string {
 	return folioGlyphRowsWithLengths(identifier, []int{1, 3, 5, 7, 5, 3, 1})
-}
-
-func projectCompactFolioGlyphRows(project portfolio.Project) []string {
-	return folioGlyphRowsWithLengths(projectFolioID(project), []int{1, 3, 5, 3, 1})
 }
 
 func folioGlyphRowsWithLengths(identifier string, rowLengths []int) []string {
@@ -203,7 +187,7 @@ func projectPageSections(project portfolio.Project, basePath string) []projectPa
 		sections = append(sections, projectPageSection{
 			id:    section.ID,
 			title: section.Title,
-			body:  ProjectNoteProse(section.Content, basePath),
+			body:  ProjectNoteProse(section.Content, basePath, section.ID),
 		})
 	}
 	if len(project.Media.Items) > 0 {
@@ -221,7 +205,7 @@ func projectPageSections(project portfolio.Project, basePath string) []projectPa
 }
 
 func projectSectionNumber(position int) string {
-	return fmt.Sprintf("%02d", position+1)
+	return fmt.Sprint(position + 1)
 }
 
 func archiveImageLoading(initial bool) string {
@@ -280,14 +264,6 @@ func siteURL(basePath, target string) templ.SafeURL {
 	return templ.URL(sitepath.Resolve(basePath, target))
 }
 
-func appStylesheets() []string {
-	return web.Assets().Stylesheets
-}
-
-func appScript() string {
-	return web.Assets().Script
-}
-
 func projectURL(basePath, slug string) templ.SafeURL {
 	return siteURL(basePath, "/case/"+url.PathEscape(slug))
 }
@@ -312,13 +288,6 @@ func projectSocialImageAlt(profile portfolio.ProfileContent, project portfolio.P
 		return project.Media.Items[0].Alt
 	}
 	return profile.SEO.SocialImageAlt
-}
-
-func availabilityLabel(profile portfolio.ProfileContent) string {
-	if !profile.Introduction.ShowAvailability {
-		return ""
-	}
-	return profile.Introduction.Availability
 }
 
 func siteMetadataTitle(profile portfolio.ProfileContent) string {
@@ -417,13 +386,6 @@ func projectEvidence(projects []portfolio.Project, slugs []string) []portfolio.P
 		}
 	}
 	return evidence
-}
-
-func careerEntryRange(total int) string {
-	if total <= 0 {
-		return "00"
-	}
-	return fmt.Sprintf("01—%02d", total)
 }
 
 func careerCapabilities(projects []portfolio.Project) []string {

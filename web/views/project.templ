@@ -1,6 +1,9 @@
 package views
 
-import "portfolio/internal/portfolio"
+import (
+	"portfolio/internal/portfolio"
+	"portfolio/internal/sitepath"
+)
 
 templ ProjectNoteLink(slug string, key string, number string, label string) {
 	<a class="project-note__anchor" href={ templ.SafeURL("#project-" + slug + "-" + key) } data-project-anchor={ key }>
@@ -8,18 +11,20 @@ templ ProjectNoteLink(slug string, key string, number string, label string) {
 	</a>
 }
 
-templ ProjectNoteSection(slug string, section projectPageSection, number string) {
+templ ProjectNoteHeading(slug string, key string, label string) {
+	<h2 class="project-note__section-heading" id={ "project-" + slug + "-" + key + "-heading" }>{ label }</h2>
+}
+
+templ ProjectNoteSection(slug string, section projectPageSection) {
 	<section class="project-note__section" id={ "project-" + slug + "-" + section.id } data-project-section={ section.id } aria-labelledby={ "project-" + slug + "-" + section.id + "-heading" } tabindex="-1">
-		<h2 class="project-note__section-heading meta-text" id={ "project-" + slug + "-" + section.id + "-heading" }>
-			<span>{ number }</span><span class="inline-divider" aria-hidden="true"></span><span>{ section.title }</span>
-		</h2>
+		@ProjectNoteHeading(slug, section.id, section.title)
 		@section.body
 	</section>
 }
 
-templ ProjectNoteProse(content portfolio.MarkdownDocument, basePath string) {
+templ ProjectNoteProse(content portfolio.MarkdownDocument, basePath, sectionID string) {
 	<div class="project-content__prose">
-		@renderMarkdown(content, basePath)
+		@renderMarkdown(content, basePath, "case-" + sectionID)
 	</div>
 }
 
@@ -29,14 +34,14 @@ templ ProjectContent(project portfolio.Project, basePath string) {
 
 		<div class="project-note">
 			<header class="project-note__opening">
-				<p class="project-note__coordinate meta-text"><span>/ CASE { project.Index }</span><span>{ project.Year }</span></p>
+				<p class="project-note__coordinate meta-text">{ project.Year }</p>
 				<div class="project-content__edition-mark" aria-hidden="true">
 					for _, row := range projectFolioGlyphRows(project) {
 						<span>{ row }</span>
 					}
 				</div>
 				<div class="project-note__identity">
-					<h1><span class="visually-hidden">{ project.Title }</span><span aria-hidden="true">{ projectFolioID(project) }</span></h1>
+					<h1>{ project.Title }</h1>
 					<p class="project-note__metadata meta-text">
 						<span>{ projectCategoryLabel(project.Category) }</span><span class="inline-divider" aria-hidden="true"></span><span>{ projectStatusLabel(project.Status) }</span>
 					</p>
@@ -46,7 +51,7 @@ templ ProjectContent(project portfolio.Project, basePath string) {
 				}
 				<p class="project-note__role"><span class="meta-text">Atuação</span><span>{ projectRoleLabel(project.Role) }</span></p>
 			</header>
-			<nav class="project-note__index control-text" aria-label="Índice da nota">
+			<nav class="project-note__index control-text" aria-label="Índice do estudo de caso">
 				<p class="project-note__index-label">Nesta nota</p>
 				<div class="project-note__index-links">
 					for position, section := range sections {
@@ -54,10 +59,10 @@ templ ProjectContent(project portfolio.Project, basePath string) {
 					}
 				</div>
 			</nav>
-			for position, section := range sections {
-				@ProjectNoteSection(project.Slug, section, projectSectionNumber(position))
+			for _, section := range sections {
+				@ProjectNoteSection(project.Slug, section)
 			}
-			<footer class="project-note__ending control-text"><a href={ siteURL(basePath, "/#case") }>[VOLTAR AOS CASES]</a></footer>
+			<footer class="project-note__ending control-text"><a href={ siteURL(basePath, "/#case") }>Voltar ao acervo</a></footer>
 		</div>
 	</article>
 }
@@ -71,7 +76,7 @@ templ ProjectNoteGallery(project portfolio.Project, basePath string) {
 						<div class={ galleryMediaClass(image.Note != "") }>
 							if image.Note != "" {
 								<p class="project-gallery__note" id={ galleryNoteID(project.Slug, image.ID) }>
-									<span>[NOTA]</span> { image.Note }
+									<span>Nota</span> { image.Note }
 								</p>
 							}
 							<div class="project-gallery__image-frame">
@@ -97,12 +102,16 @@ templ ProjectNoteGallery(project portfolio.Project, basePath string) {
 		</div>
 		<div class="project-gallery__controls" aria-label="Controles da galeria">
 			<span data-gallery-counter aria-live="polite">
-				{ galleryCounter(0, len(project.Media.Items)) }
+				if len(project.Media.Items) > 0 {
+					{ galleryCounter(0, len(project.Media.Items)) }
+				} else {
+					00 / 00
+				}
 			</span>
 			<div>
-				<button type="button" data-gallery-expand>[AMPLIAR]</button>
-				<button type="button" data-gallery-prev>[ANTERIOR]</button>
-				<button type="button" data-gallery-next>[PRÓXIMA]</button>
+				<button type="button" data-gallery-expand>Ampliar</button>
+				<button type="button" data-gallery-prev>Anterior</button>
+				<button type="button" data-gallery-next>Próxima</button>
 			</div>
 		</div>
 	</div>
@@ -125,12 +134,12 @@ templ ProjectNoteFacts(project portfolio.Project, basePath string) {
 			</div>
 		}
 		if project.License.Name != "" {
-			<div><dt class="meta-text">Licença</dt><dd><a href={ externalURL(project.License.URL) } target="_blank" rel="noreferrer noopener">{ project.License.Name } [<span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span>]</a></dd></div>
+			<div><dt class="meta-text">Licença</dt><dd><a href={ externalURL(project.License.URL) } target="_blank" rel="noreferrer noopener">{ project.License.Name } <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span></a></dd></div>
 		}
 		if project.Media.CoverCredit.Name != "" {
 			<div><dt class="meta-text">Fotografia da capa</dt><dd>
 				if project.Media.CoverCredit.AuthorURL != "" {
-					<a href={ externalURL(project.Media.CoverCredit.AuthorURL) } target="_blank" rel="noreferrer noopener">{ project.Media.CoverCredit.Name } [<span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span>]</a>
+					<a href={ externalURL(project.Media.CoverCredit.AuthorURL) } target="_blank" rel="noreferrer noopener">{ project.Media.CoverCredit.Name } <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span></a>
 				} else {
 					{ project.Media.CoverCredit.Name }
 				}
@@ -139,13 +148,13 @@ templ ProjectNoteFacts(project portfolio.Project, basePath string) {
 	</dl>
 	<div class="project-note__resources control-text" aria-label="Recursos do projeto">
 		if project.Links.Live != "" {
-			<a href={ externalURL(project.Links.Live) } target="_blank" rel="noreferrer noopener">[VISITAR SITE <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span>]</a>
+			<a href={ externalURL(project.Links.Live) } target="_blank" rel="noreferrer noopener">Visitar site <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span></a>
 		}
 		if project.Links.Repository != "" {
-			<a href={ externalURL(project.Links.Repository) } target="_blank" rel="noreferrer noopener" aria-label={ "Código-fonte: " + repositoryLabel(project.Links.Repository) }>[CÓDIGO-FONTE <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span>]</a>
+			<a href={ externalURL(project.Links.Repository) } target="_blank" rel="noreferrer noopener" aria-label={ "Código-fonte: " + repositoryLabel(project.Links.Repository) }>Código-fonte <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span></a>
 		}
 		if project.Links.Releases != "" {
-			<a href={ externalURL(project.Links.Releases) } target="_blank" rel="noreferrer noopener" aria-label={ "Releases estáveis e experimentais do " + project.Title }>[VERSÕES <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span>]</a>
+			<a href={ externalURL(project.Links.Releases) } target="_blank" rel="noreferrer noopener" aria-label={ "Releases estáveis e experimentais do " + project.Title }>Versões <span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span></a>
 		}
 	</div>
 }
@@ -155,7 +164,7 @@ templ ProjectImageViewer() {
 		<div class="project-image-viewer__frame">
 			<header class="project-image-viewer__header">
 				<span class="meta-text">/ GALERIA</span>
-				<button type="button" data-project-image-viewer-close>[FECHAR]</button>
+				<button type="button" data-project-image-viewer-close>Fechar</button>
 				<p class="project-image-viewer__identity" aria-live="polite" aria-atomic="true">
 					<span class="project-image-viewer__counter" data-project-image-viewer-counter></span><span class="inline-divider" aria-hidden="true"></span><span id="project-image-viewer-title" data-project-image-viewer-title>Imagem do projeto</span>
 				</p>
@@ -169,8 +178,8 @@ templ ProjectImageViewer() {
 				<p class="project-image-viewer__description" id="project-image-viewer-description" data-project-image-viewer-description></p>
 				<p class="project-image-viewer__note" data-project-image-viewer-note hidden></p>
 				<nav class="project-image-viewer__navigation control-text" aria-label="Navegação da imagem ampliada">
-					<button type="button" data-project-image-viewer-prev>[ANTERIOR]</button>
-					<button type="button" data-project-image-viewer-next>[PRÓXIMA]</button>
+					<button type="button" data-project-image-viewer-prev>Anterior</button>
+					<button type="button" data-project-image-viewer-next>Próxima</button>
 				</nav>
 			</footer>
 		</div>
@@ -178,6 +187,7 @@ templ ProjectImageViewer() {
 }
 
 templ ProjectPage(profile portfolio.ProfileContent, project portfolio.Project, basePath string, publicURL string) {
+	{{ canonicalURL := sitepath.CanonicalURL(ctx, publicProjectURL(publicURL, project.Slug)) }}
 	<!DOCTYPE html>
 	<html lang="pt-BR">
 		<head>
@@ -188,13 +198,13 @@ templ ProjectPage(profile portfolio.ProfileContent, project portfolio.Project, b
 			@siteIcons(basePath)
 			@themeHead()
 			<title>{ projectMetadataTitle(project) }</title>
-			<link rel="canonical" href={ externalURL(publicProjectURL(publicURL, project.Slug)) }/>
+			<link rel="canonical" href={ externalURL(canonicalURL) }/>
 			<meta property="og:locale" content="pt_BR"/>
 			<meta property="og:type" content="website"/>
 			<meta property="og:site_name" content={ siteMetadataTitle(profile) }/>
 			<meta property="og:title" content={ projectMetadataTitle(project) }/>
 			<meta property="og:description" content={ projectMetadataDescription(project) }/>
-			<meta property="og:url" content={ publicProjectURL(publicURL, project.Slug) }/>
+			<meta property="og:url" content={ canonicalURL }/>
 			<meta property="og:image" content={ projectSocialImageURL(publicURL, project) }/>
 			<meta property="og:image:alt" content={ projectSocialImageAlt(profile, project) }/>
 			<meta name="twitter:card" content="summary_large_image"/>
@@ -202,41 +212,38 @@ templ ProjectPage(profile portfolio.ProfileContent, project portfolio.Project, b
 			<meta name="twitter:description" content={ projectMetadataDescription(project) }/>
 			<meta name="twitter:image" content={ projectSocialImageURL(publicURL, project) }/>
 			<meta name="twitter:image:alt" content={ projectSocialImageAlt(profile, project) }/>
-			for _, stylesheet := range appStylesheets() {
-				<link rel="stylesheet" href={ siteURL(basePath, stylesheet) }/>
-			}
-			<script type="module" src={ siteURL(basePath, appScript()) }></script>
+			@appAssets(basePath)
 		</head>
 		<body>
 			<div class="project-page">
 				<header class="project-page__header">
 					<div class="project-page__controls">
-						<a href={ siteURL(basePath, "/#case") }>[VOLTAR]</a>
+						<a href={ siteURL(basePath, "/#case") }>Voltar</a>
 						@themeToggle()
 					</div>
 					<div class="project-page__actions">
 						<nav aria-label="Links do projeto">
 							if project.Links.Live != "" {
 								<a href={ externalURL(project.Links.Live) } target="_blank" rel="noreferrer">
-									SITE [<span
+									Site <span
 	class="ui-arrow ui-arrow--redirect"
 	aria-hidden="true"
->↑</span>]
+>↑</span>
 								</a>
 							}
 							if project.Links.Repository != "" {
 								<a href={ externalURL(project.Links.Repository) } target="_blank" rel="noreferrer">
-									CÓDIGO [<span
+									Código <span
 	class="ui-arrow ui-arrow--redirect"
 	aria-hidden="true"
->↑</span>]
+>↑</span>
 								</a>
 							}
 						</nav>
 					</div>
 				</header>
 				<main>
-					@ScrollArea("Leitura da nota do projeto", "vertical") {
+					@ScrollArea("Leitura do estudo de caso", "vertical") {
 						@ProjectContent(project, basePath)
 					}
 				</main>

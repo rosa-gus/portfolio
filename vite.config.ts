@@ -7,6 +7,7 @@ export default defineConfig({
   base: "./",
   plugins: [{
     name: "project-image-dimensions",
+    apply: "build",
     buildStart() {
       const root = import.meta.dirname;
       const script = resolve(root, "tools/image_dimensions.py");

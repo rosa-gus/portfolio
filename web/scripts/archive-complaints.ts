@@ -128,6 +128,7 @@ export const initializeArchiveComplaints = (
   const follow = () => {
     if (
       !active ||
+      active.hasAttribute("data-archive-in-reader") ||
       document.hidden ||
       !(enabled.matches || mobile.matches) ||
       surface.inert ||
@@ -222,6 +223,7 @@ export const initializeArchiveComplaints = (
     if (!taps.end(event.pointerId, event.clientX, event.clientY, performance.now())) return;
     const bounds = viewport.getBoundingClientRect();
     const visible = items.filter((item) => {
+      if (item.hasAttribute("data-archive-in-reader")) return false;
       const rect = item.getBoundingClientRect();
       return rect.width > 0 && rect.bottom > Math.max(0, bounds.top) && rect.top < Math.min(window.innerHeight, bounds.bottom) && rect.right > Math.max(0, bounds.left) && rect.left < Math.min(window.innerWidth, bounds.right);
     });

@@ -1,7 +1,7 @@
 {
   "name": "rosagus-portfolio",
   "private": true,
-  "version": "1.4.8",
+  "version": "1.5.7",
   "license": "AGPL-3.0-only",
   "homepage": "https://rosa-gus.github.io/portfolio",
   "repository": {
@@ -10,6 +10,8 @@
   },
   "type": "module",
   "scripts": {
+    "dev": "node tools/dev.mjs",
+    "dev:server": "python3 tools/image_dimensions.py && exec go run -tags portfolio_dev ./cmd/portfolio",
     "images:covers": "python3 tools/dither.py",
     "assets:dev": "vite build --watch",
     "assets:build": "vite build",
@@ -21,7 +23,6 @@
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^5.3.0",
     "@fontsource/ibm-plex-mono": "5.3.0",
-    "@fontsource/instrument-serif": "^5.2.7",
     "embla-carousel": "8.6.0"
   },
   "devDependencies": {

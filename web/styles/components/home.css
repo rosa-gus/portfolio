@@ -1,0 +1,130 @@
+.home {
+  --home-flower-width: min(66.667dvh, clamp(37vw, calc(64vw - 16rem), 46vw));
+  min-height: 0;
+  margin-inline-end: calc(-1 * var(--page-gutter));
+  overflow: clip;
+}
+
+.home__reading-area {
+  container: home-reading / inline-size;
+  width: calc(100% - var(--home-flower-width) - 1rem);
+  height: 100%;
+  overflow-y: auto;
+}
+
+.home__composition {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "name"
+    "intro"
+    "practice"
+    "archive";
+  align-content: safe center;
+  column-gap: clamp(1rem, 2vw, 2.5rem);
+  row-gap: clamp(1rem, 3dvh, 2.5rem);
+  min-height: 100%;
+  padding-block: clamp(0.25rem, 3dvh, 2rem);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.home__name {
+  grid-area: name;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: inherit;
+}
+
+.home__name-text {
+  display: grid;
+}
+
+.home__name-description {
+  color: var(--color-text-muted);
+}
+
+.home__flower {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: var(--home-flower-width);
+  height: 100dvh;
+  background: url("/cerejeira-light.png") right top / cover no-repeat;
+  pointer-events: none;
+}
+
+:root[data-theme="dark"] .home__flower {
+  background-image: url("/cerejeira-dark.png");
+}
+
+.site-shell:has(.home.is-current) .masthead > .identity {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .home__flower {
+    background-image: url("/cerejeira-dark.png");
+  }
+}
+
+.home__practice {
+  grid-area: practice;
+  align-self: center;
+}
+
+.home__intro {
+  grid-area: intro;
+}
+
+.home__archive {
+  grid-area: archive;
+}
+
+.home__intro,
+.home__practice,
+.home__archive {
+  width: min(100%, 30ch);
+}
+
+.home a {
+  color: var(--color-accent);
+  font-weight: 650;
+}
+
+.home a:hover {
+  color: var(--color-text-muted);
+}
+
+@container home-reading (min-width: 46rem) {
+  .home__composition {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+    grid-template-rows: auto minmax(min-content, 1fr) auto;
+    grid-template-areas:
+      ". . intro"
+      "name practice ."
+      ". . archive";
+    align-content: normal;
+    row-gap: clamp(0.75rem, 2vh, 1.75rem);
+    padding-block: clamp(1rem, 7dvh, 5rem);
+    padding-inline-start: min(clamp(0px, calc(16vw - 6rem), 16rem), calc(100cqi - 38rem));
+  }
+
+  .home__name {
+    margin-top: clamp(1rem, 7vh, 4.5rem);
+    white-space: nowrap;
+  }
+
+  .home__practice {
+    justify-self: end;
+    width: min(100%, 22ch);
+  }
+
+  .home__archive {
+    width: min(100%, 31ch);
+  }
+}
+

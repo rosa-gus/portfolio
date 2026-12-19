@@ -4,12 +4,12 @@ import (
 "cmp"
 "fmt"
 "portfolio/internal/portfolio"
+"portfolio/internal/sitepath"
 )
 
 templ DocumentIcon(kind portfolio.DocumentKind) {
-<span class="project-archive__item-icon document-icon document-fold" data-document-kind={ string(kind) }
+<span class={ "project-archive__item-icon document-icon", templ.KV("document-fold", kind == portfolio.DocumentNote) } data-document-kind={ string(kind) }
 	aria-hidden="true">
-	<span class="document-icon__format">md</span>
 	<span class="document-icon__lines"><i></i><i></i><i></i></span>
 </span>
 }
@@ -18,17 +18,17 @@ templ DocumentNotes(documents []portfolio.Document, basePath string) {
 for _, document := range documents {
 if document.Kind == portfolio.DocumentNote {
 @Window(WindowOptions{
-ID: "note-" + document.Slug,
-Title: underscoreIdentifier(document.Title) + ".md",
-Class: "document-note",
-Width: "36rem", Height: "28rem", Decoration: "fold",
-Attributes: templ.Attributes{"data-document-note": document.Slug},
+    ID: "note-" + document.Slug,
+    Title: document.Title,
+    Class: "document-note",
+    Width: "36rem", Height: "28rem", Decoration: "fold",
+    Attributes: templ.Attributes{"data-document-note": document.Slug},
 }, WindowSlots{Record: noteRecord(document)}) {
-@ScrollArea("Conteúdo de " + document.Title, "vertical") {
-<div class="prose project-content__prose document-prose">
-	@renderMarkdown(document.Content, basePath)
-</div>
-}
+    @ScrollArea("Conteúdo de " + document.Title, "vertical") {
+        <div class="prose project-content__prose document-prose">
+            @renderMarkdown(document.Content, basePath, "note-" + document.Slug)
+        </div>
+    }
 }
 
 }
@@ -37,6 +37,7 @@ Attributes: templ.Attributes{"data-document-note": document.Slug},
 
 templ ArticlePage(profile portfolio.ProfileContent, document portfolio.Document, basePath string, publicURL string) {
 {{ author := cmp.Or(document.Author, profile.Identity.DisplayName) }}
+{{ canonicalURL := sitepath.CanonicalURL(ctx, string(articleURL(publicURL, document.Slug))) }}
 <!doctype html>
 <html lang="pt-BR">
 
@@ -48,27 +49,23 @@ templ ArticlePage(profile portfolio.ProfileContent, document portfolio.Document,
 	@siteIcons(basePath)
 	@themeHead()
 	<title>{ document.Title + " / " + profile.Identity.DisplayName }</title>
-	<link rel="canonical" href={ articleURL(publicURL, document.Slug) } />
+	<link rel="canonical" href={ externalURL(canonicalURL) } />
 	<meta property="og:type" content="article" />
 	<meta property="og:locale" content="pt_BR" />
 	<meta property="og:title" content={ document.Title } />
 	<meta property="og:description" content={ documentDescription(document) } />
-	<meta property="og:url" content={ articleURL(publicURL, document.Slug) } />
+	<meta property="og:url" content={ canonicalURL } />
 	<meta property="og:image" content={ socialImageURL(publicURL) } />
 	if document.Date != "" {
 	<meta property="article:published_time" content={ document.Date } />
 	}
-	for _, stylesheet := range appStylesheets() {
-	<link rel="stylesheet" href={ siteURL(basePath, stylesheet) } />
-	}
-	<script type="module" src={ siteURL(basePath, appScript()) }></script>
+	@appAssets(basePath)
 </head>
 
 <body>
 	<div class="article-page">
 		<header class="project-page__header">
-			<a class="article-page__back" data-documents-back href={ siteURL(basePath, "/#case" ) }>[VOLTAR AOS
-				DOCUMENTOS]</a>
+			<a class="article-page__back" data-documents-back href={ siteURL(basePath, "/#case") }>Voltar ao acervo</a>
 			@themeToggle()
 		</header>
 		<main class="article-page__content" id="content">
@@ -78,10 +75,10 @@ templ ArticlePage(profile portfolio.ProfileContent, document portfolio.Document,
 					<p class="article-page__metadata meta-text">
 						<span><span aria-hidden="true">/ </span>{ author }</span>
 						if document.Date != "" {
-						<span class="article-page__metadata-item">
-							<span class="inline-divider" aria-hidden="true"></span>
-							<time datetime={ document.Date }>{ documentDateLabel(document.Date) }</time>
-						</span>
+							<span class="article-page__metadata-item">
+								<span class="inline-divider" aria-hidden="true"></span>
+								<time datetime={ document.Date }>{ documentDateLabel(document.Date) }</time>
+							</span>
 						}
 						<span class="article-page__metadata-item">
 							<span class="inline-divider" aria-hidden="true"></span>
@@ -89,11 +86,11 @@ templ ArticlePage(profile portfolio.ProfileContent, document portfolio.Document,
 						</span>
 					</p>
 					if document.Summary != "" {
-					<p class="article-page__summary">{ document.Summary }</p>
+						<p class="article-page__summary">{ document.Summary }</p>
 					}
 				</header>
 				<div class="prose project-content__prose document-prose">
-					@renderMarkdown(document.Content, basePath)
+					@renderMarkdown(document.Content, basePath, "article-" + document.Slug)
 				</div>
 			</article>
 		</main>

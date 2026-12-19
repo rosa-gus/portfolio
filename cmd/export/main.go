@@ -8,6 +8,7 @@ import (
 	"io"
 	"io/fs"
 	"log"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -80,7 +81,16 @@ func exportSite(ctx context.Context, cfg config) (string, error) {
 		return "", fmt.Errorf("create .nojekyll: %w", err)
 	}
 	publicURL := sitepath.PublicURL(cfg.origin, cfg.basePath)
-	if err := renderPage(ctx, filepath.Join(temporary, "index.html"), views.Home(portfolio.Profile, portfolio.Projects, portfolio.HomeArchive, cfg.basePath, publicURL)); err != nil {
+	var sitemap []sitemapEntry
+	render := func(pagePath, filename string, component templ.Component) error {
+		canonicalURL := publicURL + pagePath
+		if err := renderPage(sitepath.WithCanonicalURL(ctx, canonicalURL), filename, component); err != nil {
+			return err
+		}
+		sitemap = append(sitemap, sitemapEntry{Location: canonicalURL})
+		return nil
+	}
+	if err := render("/", filepath.Join(temporary, "index.html"), views.Home(portfolio.Profile, portfolio.Projects, portfolio.HomeArchive, cfg.basePath, publicURL)); err != nil {
 		return "", err
 	}
 
@@ -92,7 +102,7 @@ func exportSite(ctx context.Context, cfg config) (string, error) {
 			return "", err
 		}
 		projectFile := filepath.Join(temporary, "case", project.Slug, "index.html")
-		if err := renderPage(ctx, projectFile, views.ProjectPage(portfolio.Profile, project, cfg.basePath, publicURL)); err != nil {
+		if err := render("/case/"+url.PathEscape(project.Slug)+"/", projectFile, views.ProjectPage(portfolio.Profile, project, cfg.basePath, publicURL)); err != nil {
 			return "", err
 		}
 	}
@@ -105,9 +115,12 @@ func exportSite(ctx context.Context, cfg config) (string, error) {
 			return "", err
 		}
 		articleFile := filepath.Join(temporary, "article", document.Slug, "index.html")
-		if err := renderPage(ctx, articleFile, views.ArticlePage(portfolio.Profile, document, cfg.basePath, publicURL)); err != nil {
+		if err := render("/article/"+url.PathEscape(document.Slug)+"/", articleFile, views.ArticlePage(portfolio.Profile, document, cfg.basePath, publicURL)); err != nil {
 			return "", err
 		}
+	}
+	if err := writeCrawlFiles(temporary, publicURL, sitemap); err != nil {
+		return "", err
 	}
 
 	if info, err := os.Lstat(output); err == nil {

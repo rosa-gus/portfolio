@@ -10,7 +10,7 @@
     },
     {
       "id": "systems",
-      "label": "Sistemas & APIs",
+      "label": "Sistemas e APIs",
       "symbol": "&",
       "capabilities": [
         "systems-and-apis"
@@ -18,7 +18,7 @@
     },
     {
       "id": "data",
-      "label": "Dados & IA",
+      "label": "Dados e IA",
       "symbol": "#",
       "capabilities": [
         "data-and-automation"
@@ -26,7 +26,7 @@
     },
     {
       "id": "design",
-      "label": "Design Systems",
+      "label": "Design systems",
       "symbol": "=",
       "capabilities": [
         "design-systems"

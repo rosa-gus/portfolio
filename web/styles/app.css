@@ -7,6 +7,7 @@
 @import "./components/shell.css" layer(components);
 @import "./components/scroll-area.css" layer(components);
 @import "./components/home-panels.css" layer(components);
+@import "./components/home.css" layer(components);
 @import "./components/project.css" layer(components);
 @import "./components/home-controls.css" layer(components);
 @import "./components/responsive.css" layer(components);

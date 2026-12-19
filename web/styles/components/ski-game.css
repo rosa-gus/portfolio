@@ -19,25 +19,19 @@
   }
   .ski-game__touch-instructions {
     margin-top: 0.65rem;
-    font: var(--type-font-control-compact);
+    font-size: 0.8125rem;
     text-align: left;
   }
 
-  .ski-game__distance-group {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: 0.25rem 1rem;
-    margin-left: auto;
-  }
-  .ski-game .ski-game__best,
-  .ski-game .ski-game__best strong {
-    color: var(--color-text-muted);
+  .ski-game__best {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
   }
 
   .ski-game__message.is-over {
     grid-template-columns: minmax(0, 14rem);
-    font: 500 clamp(0.625rem, 2.5vw, 0.8125rem) / 1.3 var(--font-mono);
+    font: 500 clamp(0.75rem, 2.5vw, 0.875rem) / 1.3 var(--font-display);
   }
   .ski-game__message.is-over .ski-game__message-content {
     animation: ski-results-in 200ms ease-out both;
@@ -52,6 +46,7 @@
     font-variant-numeric: tabular-nums;
   }
   .ski-game__result-score strong {
+    font-family: var(--font-mono);
     font-size: clamp(1.125rem, 6vw, 2rem);
     line-height: 1.05;
   }
@@ -73,6 +68,7 @@
   .ski-game__result-metrics dd {
     margin: 0;
     text-align: end;
+    font-family: var(--font-mono);
   }
   .ski-game__result-record {
     color: var(--color-text-muted);
@@ -117,14 +113,11 @@
     justify-content: flex-start;
     gap: 0.25rem 0.6rem;
   }
-  .ski-game--portrait .ski-game__distance-group {
-    margin-left: 0;
-  }
   .ski-game--portrait .ski-game__best {
     display: none;
   }
   .ski-game--portrait .window__body {
-    padding-bottom: 0.35rem;
+    --window-media-inset: 0.35rem;
   }
   .ski-game--portrait .window__command-bar {
     gap: 0 0.65rem;

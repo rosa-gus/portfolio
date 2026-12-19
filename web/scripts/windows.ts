@@ -49,9 +49,8 @@ export const initializeWindows = ({ beforeOpen, loadFeatures }: WindowOptions = 
   const positionWindow = (dialog: HTMLDialogElement, left: number, top: number) => {
     const margin = 16;
     const topMargin = dialog.dataset.windowDecoration === "tab" ? 40 : margin;
-    const shadow = 7;
-    const maxLeft = Math.max(margin, window.innerWidth - dialog.offsetWidth - margin - shadow);
-    const maxTop = Math.max(topMargin, window.innerHeight - dialog.offsetHeight - margin - shadow);
+    const maxLeft = Math.max(margin, window.innerWidth - dialog.offsetWidth - margin - 3);
+    const maxTop = Math.max(topMargin, window.innerHeight - dialog.offsetHeight - margin - 5);
     dialog.classList.add("is-positioned");
     dialog.style.left = `${Math.min(maxLeft, Math.max(margin, left))}px`;
     dialog.style.top = `${Math.min(maxTop, Math.max(topMargin, top))}px`;
@@ -200,7 +199,7 @@ export const initializeWindows = ({ beforeOpen, loadFeatures }: WindowOptions = 
           record.show();
           const parent = dialog.getBoundingClientRect();
           const gap = 16;
-          const edge = 23;
+          const edge = 19;
           const fitsRight = parent.right + gap + record.offsetWidth <= window.innerWidth - edge;
           const fitsLeft = parent.left - gap - record.offsetWidth >= edge;
           const left = fitsRight ? parent.right + gap : fitsLeft ? parent.left - gap - record.offsetWidth : parent.right;

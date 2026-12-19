@@ -1,3 +1,5 @@
+//go:build !portfolio_dev
+
 package web
 
 import (
@@ -8,15 +10,8 @@ import (
 	"strings"
 )
 
-const AssetManifestFilename = "vite-manifest.json"
-
 //go:embed dist
 var files embed.FS
-
-type AppAssets struct {
-	Script      string
-	Stylesheets []string
-}
 
 type manifestChunk struct {
 	File    string   `json:"file"`

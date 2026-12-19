@@ -10,7 +10,7 @@ const skiCaptureMessage = "Alguém alcançou você."
 templ SkiGame(basePath string, repository string) {
 	{{ app := portfolio.AppBySlug("ski") }}
 	@Window(WindowOptions{
-		ID: "ski-game", Title: "ski.ts", Class: "ski-game", Width: "48rem", Decoration: "tab",
+		ID: "ski-game", Title: "Ski", Class: "ski-game", Width: "48rem",
 		Attributes: templ.Attributes{"data-popup": "ski", "data-ski-assets": string(siteURL(basePath, "/ski/sprites"))},
 	}, WindowSlots{Information: skiInformation(), Commands: skiCommands(), Help: skiHelp(), Tips: skiTips(), Record: appRecord(app, repository)}) {
 		<div class="window__media ski-game__board" data-window-media data-ski-board style="--window-aspect:16 / 9;">
@@ -47,21 +47,25 @@ templ SkiGame(basePath string, repository string) {
 }
 
 templ skiInformation() {
-	<span>PONTOS <strong data-ski-score>0000</strong></span>
-	<div class="ski-game__distance-group">
-		<span>DISTÂNCIA <strong data-ski-distance>0000 m</strong></span>
-		<span class="ski-game__best">MELHOR <strong data-ski-best>0000 m</strong></span>
-	</div>
+	<span><strong data-ski-score>0</strong> pontos</span>
+	<span class="inline-divider" aria-hidden="true"></span>
+	<span><span class="visually-hidden">Distância </span><strong data-ski-distance>0 m</strong></span>
+	<span class="ski-game__best">
+		<span class="inline-divider" aria-hidden="true"></span>
+		<span>Melhor <strong data-ski-best>0 m</strong></span>
+	</span>
 }
 
 templ skiCommands() {
-	<button type="button" data-ski-toggle disabled>[INICIAR]</button><button type="button" data-ski-restart hidden>[REINICIAR]</button><button type="button" data-ski-sound aria-label="Silenciar o jogo" aria-pressed="false">[SOM LIGADO]</button>
+	<button type="button" class="window__primary-action" data-ski-toggle disabled>Iniciar</button>
+	<button type="button" data-ski-restart hidden>Reiniciar</button>
+	<button type="button" data-ski-sound aria-label="Som" aria-pressed="true">Som ligado</button>
 }
 
 templ skiHelp() {
 	<p><kbd>@ArrowGlyph("left") @ArrowGlyph("right")<span>/ A D</span></kbd><span>Orientar os esquis</span></p>
 	<p><kbd>@ArrowGlyph("down")<span>/ S</span></kbd><span>Apontar para baixo</span></p>
-	<p><kbd>ESPAÇO</kbd><span>Pausar a descida</span></p>
+	<p><kbd>Espaço</kbd><span>Pausar a descida</span></p>
 	<p>Por toque, arraste para os lados na pista. Ao soltar, a direção é mantida. Um toque curto aponta os esquis para baixo.</p>
 	<p>Com o mouse, arraste na pista para escolher a direção.</p>
 }
