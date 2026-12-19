@@ -187,7 +187,7 @@ func projectPageSections(project portfolio.Project, basePath string) []projectPa
 		sections = append(sections, projectPageSection{
 			id:    section.ID,
 			title: section.Title,
-			body:  ProjectNoteProse(section.Content, basePath),
+			body:  ProjectNoteProse(section.Content, basePath, section.ID),
 		})
 	}
 	if len(project.Media.Items) > 0 {
@@ -288,13 +288,6 @@ func projectSocialImageAlt(profile portfolio.ProfileContent, project portfolio.P
 		return project.Media.Items[0].Alt
 	}
 	return profile.SEO.SocialImageAlt
-}
-
-func availabilityLabel(profile portfolio.ProfileContent) string {
-	if !profile.Introduction.ShowAvailability {
-		return ""
-	}
-	return profile.Introduction.Availability
 }
 
 func siteMetadataTitle(profile portfolio.ProfileContent) string {

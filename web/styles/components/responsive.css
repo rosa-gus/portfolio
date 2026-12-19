@@ -3,10 +3,6 @@
     overflow-x: clip;
   }
 
-  .masthead {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-
   .projects-panel {
     grid-template-columns: 1fr;
     grid-template-rows: auto auto;
@@ -96,22 +92,12 @@
     display: none;
   }
 
-  .masthead__role {
-    display: none;
-  }
-
-  .masthead {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
   .masthead .identity {
-    grid-column: 1;
     min-height: 2rem;
     line-height: 1.25rem;
   }
 
   .masthead__actions {
-    grid-column: 2;
     min-height: 2rem;
   }
 
@@ -127,10 +113,6 @@
 
   .contact-panel__body {
     gap: var(--space-5);
-  }
-
-  .contact-panel__intro {
-    font-size: clamp(1rem, 4vw, 1.2rem);
   }
 
   .contact-panel__address {

@@ -15,9 +15,8 @@ type ProfileContent struct {
 }
 
 type ProfileIdentity struct {
-	Name              string `json:"name"`
-	DisplayName       string `json:"displayName"`
-	ProfessionalTitle string `json:"professionalTitle"`
+	Name        string `json:"name"`
+	DisplayName string `json:"displayName"`
 }
 
 type ProfileSEO struct {
@@ -27,9 +26,7 @@ type ProfileSEO struct {
 }
 
 type ProfileIntroduction struct {
-	ShowAvailability bool   `json:"showAvailability"`
-	Availability     string `json:"availability"`
-	Heading          string `json:"heading"`
+	Heading string `json:"heading"`
 }
 
 type ProfileCareer struct {

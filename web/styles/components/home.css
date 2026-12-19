@@ -61,12 +61,7 @@
   background-image: url("/cerejeira-dark.png");
 }
 
-.site-shell:has(.home.is-current) .masthead {
-  display: flex;
-  justify-content: flex-start;
-}
-
-.site-shell:has(.home.is-current) .masthead > :is(.identity, .masthead__role) {
+.site-shell:has(.home.is-current) .masthead > .identity {
   display: none;
 }
 

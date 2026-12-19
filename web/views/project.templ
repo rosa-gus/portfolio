@@ -22,9 +22,9 @@ templ ProjectNoteSection(slug string, section projectPageSection) {
 	</section>
 }
 
-templ ProjectNoteProse(content portfolio.MarkdownDocument, basePath string) {
+templ ProjectNoteProse(content portfolio.MarkdownDocument, basePath, sectionID string) {
 	<div class="project-content__prose">
-		@renderMarkdown(content, basePath)
+		@renderMarkdown(content, basePath, "case-" + sectionID)
 	</div>
 }
 

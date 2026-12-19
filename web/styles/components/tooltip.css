@@ -1,21 +1,20 @@
 .tooltip {
   position: relative;
-  display: flex;
-  min-width: 0;
 }
 
 .tooltip__bubble {
+  --tooltip-gap: 8px;
   position: absolute;
-  right: 0;
-  bottom: calc(100% + 0.5rem);
+  inset-inline-start: 0;
+  bottom: calc(100% + var(--tooltip-gap));
   z-index: 3;
   width: max-content;
-  max-width: min(22rem, 65vw);
-  min-width: 8ch;
-  min-height: 5.2em;
-  padding: 1.25em 2.25ch;
+  max-width: min(22rem, 65vw, var(--tooltip-available-width, 100vw));
+  padding: var(--space-2) var(--space-3);
   color: var(--color-text-primary);
-  font: var(--type-font-control-compact);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-subtle);
+  font: var(--type-font-action);
   font-variant-emoji: text;
   letter-spacing: 0;
   text-transform: none;
@@ -24,63 +23,23 @@
   isolation: isolate;
 }
 
+.tooltip__bubble[popover] {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible; /* Keep the hover bridge outside the popover's scroll area. */
+}
+
 /* A transparent bridge keeps the tooltip reachable across the visual gap. */
 .tooltip__bubble::after {
   position: absolute;
   inset: 100% 0 auto;
-  height: 0.5rem;
+  height: var(--tooltip-gap);
   content: "";
 }
 
-/* Keep the rectangular fill inside the four corner markers. */
-.tooltip__bubble::before {
-  position: absolute;
-  z-index: -1;
-  inset: calc(0.5em + 1px) calc(0.5ch + 1px);
-  background: color-mix(in srgb, var(--color-surface-raised) 88%, transparent);
-  content: "";
-}
-
-.tooltip__frame {
-  position: absolute;
-  inset: 0.5em 0.5ch;
-  color: color-mix(in srgb, var(--color-text-primary) 60%, transparent);
-  pointer-events: none;
-}
-
-.tooltip__corner {
-  position: absolute;
-  width: 0.45rem;
-  height: 0.45rem;
-  border: 0 solid currentColor;
-}
-
-.tooltip__corner--top-left {
-  top: 0;
-  left: 0;
-  border-top-width: 1px;
-  border-left-width: 1px;
-}
-
-.tooltip__corner--top-right {
-  top: 0;
-  right: 0;
-  border-top-width: 1px;
-  border-right-width: 1px;
-}
-
-.tooltip__corner--bottom-left {
-  bottom: 0;
-  left: 0;
-  border-bottom-width: 1px;
-  border-left-width: 1px;
-}
-
-.tooltip__corner--bottom-right {
-  bottom: 0;
-  right: 0;
-  border-bottom-width: 1px;
-  border-right-width: 1px;
+.tooltip__bubble[data-tooltip-below]::after {
+  inset: auto 0 100%;
 }
 
 .tooltip__text {
@@ -90,14 +49,35 @@
 }
 
 .tooltip__description {
+  font-weight: 400;
+}
+
+.tooltip__description:not(:only-child) {
   color: var(--color-text-muted);
+  font-size: 0.75rem;
 }
 
-.tooltip__title {
-  color: var(--color-text-primary);
-  font-weight: 500;
-}
-
-.tooltip:is(:hover, :focus-within):not([data-tooltip-dismissed]) > .tooltip__bubble {
+.tooltip:is(:hover, :focus-within):not([data-tooltip-dismissed]) > .tooltip__bubble:not([popover]),
+.markdown-tooltip:target > .tooltip:not([data-tooltip-dismissed]) > .tooltip__bubble:not([popover]) {
   visibility: visible;
+}
+
+.tooltip__bubble:popover-open:not([data-tooltip-anchor-hidden]) {
+  visibility: visible;
+}
+
+.markdown-tooltip {
+  margin-inline-start: 0.2em;
+  line-height: 0;
+  vertical-align: super;
+}
+
+.project-content__prose a.markdown-tooltip__trigger {
+  color: var(--color-text-muted);
+  font: 500 var(--type-size-control-compact) / 1 var(--font-display);
+  text-decoration: none;
+}
+
+.project-content__prose a.markdown-tooltip__trigger:is(:hover, :focus-visible) {
+  color: var(--color-text-primary);
 }

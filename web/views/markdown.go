@@ -1,7 +1,9 @@
 package views
 
 import (
+	"bytes"
 	"context"
+	"html"
 	"io"
 	"net/url"
 	"strings"
@@ -9,8 +11,10 @@ import (
 	"github.com/a-h/templ"
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
+	"github.com/yuin/goldmark/extension"
 	"github.com/yuin/goldmark/renderer"
 	goldmarkhtml "github.com/yuin/goldmark/renderer/html"
+	"github.com/yuin/goldmark/text"
 	"github.com/yuin/goldmark/util"
 	"portfolio/internal/portfolio"
 	"portfolio/internal/sitepath"
@@ -26,20 +30,34 @@ type resolvedMarkdownLink struct {
 	allowed     bool
 }
 
-func renderMarkdown(document portfolio.MarkdownDocument, basePath string) templ.Component {
+func renderMarkdown(document portfolio.MarkdownDocument, basePath, footnoteScope string) templ.Component {
 	return templ.ComponentFunc(func(ctx context.Context, writer io.Writer) error {
+		var backlink bytes.Buffer
+		if err := ArrowGlyph("left").Render(ctx, &backlink); err != nil {
+			return err
+		}
+		prefix := footnoteScope + "-"
 		markdown := goldmark.New(
+			goldmark.WithExtensions(extension.NewFootnote(
+				extension.WithFootnoteIDPrefix(html.EscapeString(prefix)),
+				extension.WithFootnoteBacklinkTitle("Voltar à referência"),
+				extension.WithFootnoteBacklinkHTML(backlink.String()),
+			)),
 			goldmark.WithRenderer(
 				renderer.NewRenderer(
 					renderer.WithNodeRenderers(
 						util.Prioritized(goldmarkhtml.NewRenderer(), 1000),
 						util.Prioritized(&markdownLinkPolicy{basePath: basePath}, 500),
+						util.Prioritized(&markdownTooltipRenderer{ctx, prefix}, 500),
 					),
 				),
 			),
 		)
 
-		return markdown.Convert([]byte(document.Source), writer)
+		source := []byte(document.Source)
+		root := markdown.Parser().Parse(text.NewReader(source))
+		addMarkdownTooltips(root, source)
+		return markdown.Renderer().Render(writer, source, root)
 	})
 }
 

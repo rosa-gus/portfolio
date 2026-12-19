@@ -24,6 +24,7 @@ func TestRenderMarkdownContentAndLinkPolicy(t *testing.T) {
 	err := renderMarkdown(
 		portfolio.MarkdownDocument{Source: source},
 		"/portfolio",
+		"article-example",
 	).Render(context.Background(), &output)
 	if err != nil {
 		t.Fatalf("renderMarkdown() returned an error: %v", err)
@@ -50,12 +51,66 @@ func TestRenderMarkdownAutolinksUseTheSamePolicy(t *testing.T) {
 	err := renderMarkdown(
 		portfolio.MarkdownDocument{Source: `<https://example.com/docs>`},
 		"",
+		"article-example",
 	).Render(context.Background(), &output)
 	if err != nil {
 		t.Fatalf("renderMarkdown() returned an error: %v", err)
 	}
 
 	assertContains(t, output.String(), `target="_blank" rel="noreferrer noopener"`)
+}
+
+func TestArticleMarkdownTooltipsAndFootnotes(t *testing.T) {
+	t.Parallel()
+
+	document := portfolio.Document{
+		Slug: "definitions", Title: "Definitions", Kind: portfolio.DocumentArticle,
+		Content: portfolio.MarkdownDocument{Source: `Term[^tip-term], again[^tip-term], reference[^source], formatted[^tip-rich], long[^tip-long].
+
+[^tip-term]: A definition with &lt;script&gt; and an é.
+[^source]: A regular note.
+[^tip-rich]: A note with [a link](/case/example).
+[^tip-long]: ` + strings.Repeat("long ", 40)},
+	}
+	var output bytes.Buffer
+	if err := ArticlePage(portfolio.Profile, document, "/portfolio", "https://example.com").Render(context.Background(), &output); err != nil {
+		t.Fatal(err)
+	}
+	html := output.String()
+	assertContains(t, html, `id="article-definitions-tip-1-1"`)
+	assertContains(t, html, `class="markdown-tooltip__trigger" href="#article-definitions-tip-1-1" data-tooltip-inline-trigger aria-label="Ver definição" aria-describedby="article-definitions-tip-1-1-tooltip">?</a>`)
+	assertContains(t, html, `aria-describedby="article-definitions-tip-1-2-tooltip"`)
+	assertContains(t, html, `id="article-definitions-fn:1"`)
+	assertContains(t, html, `href="#article-definitions-fnref:1" class="footnote-backref" title="Voltar à referência" role="doc-backlink"><span class="ui-arrow ui-arrow--left" aria-hidden="true">↑`+"\uFE0E"+`</span></a>`)
+	const definition = `A definition with &lt;script&gt; and an é.`
+	assertContains(t, html, `<span class="tooltip__description">`+definition+`</span>`)
+	if count := strings.Count(html, definition); count != 2 {
+		t.Errorf("definition appears %d times, want exactly two tooltips", count)
+	}
+	assertNotContains(t, html, `<script> and an é.`)
+	for _, index := range []string{"1", "2", "3"} {
+		assertContains(t, html, `href="#article-definitions-fn:`+index+`" class="footnote-ref" role="doc-noteref">`+index+`</a>`)
+	}
+	assertNotContains(t, html, `id="article-definitions-fn:4"`)
+	assertContains(t, html, `href="/portfolio/case/example"`)
+}
+
+func TestMondoCaseRendersGNOMEDefinition(t *testing.T) {
+	t.Parallel()
+
+	project, ok := portfolio.FindProject("mondo-send")
+	if !ok {
+		t.Fatal("Mondó project not found")
+	}
+	var output bytes.Buffer
+	if err := ProjectContent(project, "/portfolio").Render(context.Background(), &output); err != nil {
+		t.Fatal(err)
+	}
+	html := output.String()
+	assertContains(t, html, `GNOME<sup class="markdown-tooltip" id="case-context-tip-1-1"`)
+	assertContains(t, html, `href="#case-context-tip-1-1"`)
+	assertContains(t, html, `<span class="tooltip__description">Ambiente de desktop para Linux`)
+	assertNotContains(t, html, `class="footnotes"`)
 }
 
 func TestResolveMarkdownLink(t *testing.T) {

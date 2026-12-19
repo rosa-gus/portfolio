@@ -16,9 +16,9 @@
 .masthead {
   position: relative;
   z-index: 2;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
   padding-bottom: 0.9rem;
 }
 
@@ -70,17 +70,10 @@
   }
 }
 
-.masthead__role {
-  color: var(--color-text-muted);
-  font-weight: 400;
-  text-align: center;
-}
-
 .masthead__actions {
   display: flex;
   gap: clamp(0.75rem, 1.5vw, 1.5rem);
   align-items: center;
-  justify-self: end;
 }
 
 .theme-toggle {

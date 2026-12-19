@@ -23,6 +23,9 @@ from `app.css`.
 - `.control-text` applies the monospace treatment used by control groups.
 - `.text-action` provides consistent presentation and interaction for textual
   actions.
+- `Tooltip` wraps one focusable trigger whose `aria-describedby` references the
+  tooltip ID. Pass an empty title for a brief inline definition. Keep the
+  tooltip text short and put links or expanded explanations in the page itself.
 - `GameMetadata` shares the initial title and description layout between games.
   `GameCredits` renders dotted credit rows on the games' opening screens.
 

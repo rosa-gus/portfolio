@@ -26,7 +26,7 @@ if document.Kind == portfolio.DocumentNote {
 }, WindowSlots{Record: noteRecord(document)}) {
     @ScrollArea("Conteúdo de " + document.Title, "vertical") {
         <div class="prose project-content__prose document-prose">
-            @renderMarkdown(document.Content, basePath)
+            @renderMarkdown(document.Content, basePath, "note-" + document.Slug)
         </div>
     }
 }
@@ -90,7 +90,7 @@ templ ArticlePage(profile portfolio.ProfileContent, document portfolio.Document,
 					}
 				</header>
 				<div class="prose project-content__prose document-prose">
-					@renderMarkdown(document.Content, basePath)
+					@renderMarkdown(document.Content, basePath, "article-" + document.Slug)
 				</div>
 			</article>
 		</main>

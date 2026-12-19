@@ -18,7 +18,8 @@
 .about-panel__title,
 .contact-panel__title {
   font: var(--type-font-editorial-title);
-  letter-spacing: -0.01em;
+  font-size: clamp(2rem, 2.55vw, 2.625rem);
+  letter-spacing: -0.02em;
   text-wrap: pretty;
 }
 
@@ -55,7 +56,7 @@
 }
 
 .career-record__title {
-  margin-bottom: clamp(1.5rem, 5vh, 4rem);
+  margin-bottom: clamp(1.25rem, 3.5vh, 3rem);
 }
 
 .career-timeline {
@@ -427,7 +428,8 @@
 }
 
 .about-panel__title {
-  font-size: clamp(2.125rem, 2.8vw, 3rem);
+  font-size: clamp(2rem, 2.65vw, 2.875rem);
+  line-height: 1;
   white-space: pre-line;
 }
 
@@ -579,10 +581,6 @@
   color: var(--color-text-on-media);
 }
 
-.site-shell.is-about-current .masthead__role {
-  color: rgba(244, 244, 240, 0.64);
-}
-
 .site-shell.is-about-current .identity__mark {
   color: var(--color-text-on-media);
 }
@@ -631,7 +629,7 @@
 
 .contact-panel__intro {
   max-width: 38ch;
-  font-size: clamp(1.125rem, 1.5vw, 1.5rem);
+  font-size: clamp(1rem, 1.35vw, 1.125rem);
   letter-spacing: -0.02em;
   line-height: 1.4;
 }
@@ -652,11 +650,12 @@
 
 .contact-panel__email {
   min-width: 0;
-  font-size: clamp(1.25rem, 2vw, 2rem);
+  font-size: clamp(1.25rem, 1.8vw, 1.75rem);
   font-weight: 500;
   letter-spacing: -0.035em;
   line-height: 1.2;
   overflow-wrap: anywhere;
+  text-decoration-thickness: 1px;
 }
 
 .contact-panel__copy,
@@ -671,7 +670,7 @@
 .contact-panel__copy,
 .contact-panel__email,
 .contact-panel__channels a {
-  text-decoration: underline;
+  text-decoration-line: underline;
   text-underline-offset: 0.25em;
 }
 

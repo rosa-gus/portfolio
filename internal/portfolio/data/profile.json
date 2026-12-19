@@ -1,8 +1,7 @@
 {
   "identity": {
     "name": "Luis Gustavo R.C.",
-    "displayName": "rosa gus",
-    "professionalTitle": "Desenvolvedor de Software Full-Stack"
+    "displayName": "rosa gus"
   },
   "seo": {
     "title": "Rosa Gus (Luis Gustavo R.C.) | Desenvolvedor Full-Stack",
@@ -10,8 +9,6 @@
     "socialImageAlt": "Foto em preto e branco de uma porta aberta para um quintal."
   },
   "introduction": {
-    "showAvailability": true,
-    "availability": "Disponível para novas oportunidades",
     "heading": "Sou desenvolvedor de software e atuo entre produto, interface e sistemas."
   },
   "career": {

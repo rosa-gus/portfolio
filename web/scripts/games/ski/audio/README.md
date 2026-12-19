@@ -16,4 +16,12 @@ These audio assets have separate terms from the GPL TypeScript sources.
 
 The slide loop, breath, and crack use Ogg Opus at 48 kHz, with WAV fallbacks in `source/`.
 
+The slide loop uses the first 1.25 seconds of *Cross-country skiing (SoundAction 018)*,
+with an equal-power crossfade and volume normalization. The original and PCM loop
+are `source/ski-slide-source.wav` and `source/ski-slide-loop.wav`.
+
+Kenney source files include `impactWood_light_004.ogg`, `impactBell_heavy_001.ogg`,
+`footstep_concrete_000.ogg`, and `footstep_snow_000.ogg`. The original filename for
+`yeti-appear.ogg` was `monster_surprise.ogg`.
+
 The three thunder effects (`thunder-1.ogg` through `thunder-3.ogg`) are by [Nimlos on Freesound](https://freesound.org/s/522025/) and licensed under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).

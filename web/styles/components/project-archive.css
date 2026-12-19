@@ -60,7 +60,8 @@
 .project-archive__title {
   color: var(--color-text-primary);
   font: var(--type-font-editorial-title);
-  font-size: clamp(2rem, 2.35vw, 2.5rem);
+  font-size: clamp(1.75rem, 2vw, 2rem);
+  letter-spacing: -0.02em;
 }
 
 .project-archive__document-count {
@@ -693,9 +694,8 @@
   outline-color: var(--color-text-on-media);
 }
 
-.project-archive__case-cover-slide .project-archive__case-relation .tooltip__bubble {
-  inset-inline: 0 auto;
-  max-width: min(22rem, calc(100cqi - 2 * var(--archive-cover-padding)));
+.project-archive__case-cover-slide .tooltip__bubble:not([popover]) {
+  --tooltip-available-width: calc(100cqi - 2 * var(--archive-cover-padding));
 }
 
 .project-archive__case[data-archive-case="abrigo-do-wlad"] {
@@ -761,6 +761,11 @@
   width: fit-content;
   max-width: 100%;
   color: var(--color-text-muted);
+}
+
+.project-archive__case-relation > .tooltip {
+  display: flex;
+  min-width: 0;
 }
 
 .project-archive__case-relation-link {
