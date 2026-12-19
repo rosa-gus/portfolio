@@ -3,64 +3,48 @@
   --color-surface-canvas: #ecdee1;
   --color-surface-raised: #e1d3d6;
   --color-text-primary: #1c1719;
+  --color-text-secondary: light-dark(#5d5256, #c3c3bf);
   --color-text-muted: #706569;
   --color-border-subtle: rgba(28, 23, 25, 0.2);
   --color-border-strong: rgba(28, 23, 25, 0.62);
-  --color-accent: #100d0e;
-  --color-chrome: light-dark(rgba(236, 222, 225, 0.92), rgba(10, 10, 9, 0.92));
-  --color-shadow: rgba(54, 41, 48, 0.16);
+  --color-emphasis: #100d0e;
   --font-display: "Instrument Sans Variable", "Helvetica Neue", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
 
   /* Shared interaction and media roles */
-  --color-surface-active: light-dark(#302027, #eadadd);
+  --color-active: light-dark(#302027, #eadadd);
   --color-text-active: light-dark(#ecdee1, #0a0a09);
-  --color-border-active: var(--color-surface-active);
-  --color-shadow-offset: light-dark(rgb(48 32 39 / 0.36), rgb(0 0 0 / 0.64));
   --color-text-on-media: #f4f4f0;
   --color-text-on-media-muted: rgba(244, 244, 240, 0.72);
-  --color-text-on-media-subtle: rgba(244, 244, 240, 0.42);
   --color-active-marker: light-dark(#963c49, #ff8e92);
   --radius-media: 2px;
 
   /* Type roles */
-  --type-size-display: clamp(2rem, 4vw, 4.6rem);
-  --type-size-section-title: clamp(2.4rem, 5.5vw, 6.5rem);
   --type-font-editorial-title: 400 clamp(2.25rem, 3.1vw, 3.25rem) / 1.05 var(--font-display);
   --type-size-body: clamp(1rem, 1.25vw, 1.125rem);
   --type-size-lead: clamp(1.25rem, 1.65vw, 1.5rem);
   --type-size-meta: 0.7rem;
   --type-size-control-compact: 0.6875rem;
-  --type-size-caption: 0.625rem;
   --type-leading-body: 1.5;
   --type-leading-lead: 1.38;
-  --type-leading-title: 0.94;
   --type-tracking-body: -0.01em;
   --type-tracking-lead: -0.02em;
   --type-tracking-title: -0.025em;
   --type-tracking-meta: 0.055em;
   --type-font-meta: 500 var(--type-size-meta) / 1.45 var(--font-mono);
   --type-font-action: 550 0.875rem / 1.3 var(--font-display);
-  --type-font-control: 500 var(--type-size-meta) / 1.2 var(--font-mono);
   --type-font-control-compact: 500 var(--type-size-control-compact) / 1.3 var(--font-mono);
 
   /* Spacing and readable measures */
-  --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
   --space-5: 1.25rem;
   --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
   --measure-title: 12ch;
   --measure-intro: 44ch;
-  --measure-body: 68ch;
-  --section-padding-start: clamp(1rem, 4vh, 3rem);
   --page-gutter: clamp(1rem, 2.4vw, 2.5rem);
   --transition-fast: 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --transition-main: 520ms cubic-bezier(0.16, 1, 0.3, 1);
-  --transition-dossier: 700ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root[data-theme="dark"],
@@ -72,8 +56,7 @@
   --color-text-muted: #9d9d99;
   --color-border-subtle: rgba(233, 233, 229, 0.2);
   --color-border-strong: rgba(233, 233, 229, 0.62);
-  --color-accent: #fffefa;
-  --color-shadow: rgba(0, 0, 0, 0.32);
+  --color-emphasis: #fffefa;
 }
 
 :root:has(.site-shell.is-about-current) {
@@ -89,7 +72,6 @@
     --color-text-muted: #9d9d99;
     --color-border-subtle: rgba(233, 233, 229, 0.2);
     --color-border-strong: rgba(233, 233, 229, 0.62);
-    --color-accent: #fffefa;
-    --color-shadow: rgba(0, 0, 0, 0.32);
+    --color-emphasis: #fffefa;
   }
 }

@@ -91,7 +91,7 @@
 }
 
 .home a {
-  color: var(--color-accent);
+  color: var(--color-emphasis);
   font-weight: 650;
 }
 

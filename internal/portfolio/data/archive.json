@@ -92,6 +92,11 @@
       "ref": "timbre-palette"
     },
     {
+      "id": "project-fuste-confere",
+      "type": "project",
+      "ref": "fuste-confere"
+    },
+    {
       "id": "snake",
       "type": "app",
       "ref": "snake"

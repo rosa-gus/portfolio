@@ -48,7 +48,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: var(--color-shadow-offset);
+  background: light-dark(rgb(48 32 39 / 0.36), rgb(0 0 0 / 0.64));
   clip-path: polygon(
     0 0,
     100% 0,
@@ -136,7 +136,7 @@
 .window__command-bar button {
   min-height: 2.75rem;
   font: var(--type-font-action);
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
 }
 .window__heading-actions .window__close,
 .window__command-bar .window__primary-action {
@@ -309,7 +309,7 @@
   display: grid;
   gap: 0.5rem;
   padding: 0.5rem 0 1rem;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 0.875rem;
 }
 .window__help p {
@@ -338,7 +338,7 @@
   user-select: none;
 }
 .window__touch button.is-pressed {
-  background: var(--color-surface-active);
+  background: var(--color-active);
   color: var(--color-text-active);
 }
 .window [hidden],

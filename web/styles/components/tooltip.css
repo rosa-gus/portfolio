@@ -53,7 +53,7 @@
 }
 
 .tooltip__description:not(:only-child) {
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 0.75rem;
 }
 
