@@ -70,7 +70,6 @@ export const initializeProjectArchive = () => {
   let closing = false;
   let closeTimer = 0;
   let openFrame = 0;
-  let synchronizingCarousel = false;
   let itemOrder = 0;
   let dragFrame = 0;
   let pendingMove: ItemPosition | null = null;
@@ -476,12 +475,7 @@ export const initializeProjectArchive = () => {
       const update = () => {
         if (activeGroup === group) updateFileNavigation();
       };
-      carousel.on("select", (api) => {
-        if (activeGroup !== group || closing || synchronizingCarousel) return;
-        const file = api.slideNodes()[api.selectedScrollSnap()]?.querySelector<HTMLElement>("[data-archive-file]");
-        if (file?.dataset.archiveFile) selectProject(file.dataset.archiveFile);
-        update();
-      });
+      carousel.on("select", update);
       carousel.on("reInit", update);
       carousel.on("slidesInView", update);
       carousel.on("scroll", () => {
@@ -648,10 +642,8 @@ export const initializeProjectArchive = () => {
     const selectedIndex = Math.max(0, files.findIndex((file) => file.dataset.archiveFile === currentSlug));
     const slug = files[selectedIndex]?.dataset.archiveFile;
     if (currentSlug && slug) selectProject(slug);
-    synchronizingCarousel = true;
     const carousel = initializeFileCarousel(group);
     carousel?.scrollTo(selectedIndex, true);
-    synchronizingCarousel = false;
     updateFileNavigation();
     const pane = floating.getBoundingClientRect();
     floating.style.transformOrigin = `${sourceRect.left + sourceRect.width / 2 - pane.left}px ${sourceRect.top + sourceRect.height / 2 - pane.top}px`;

@@ -41,13 +41,13 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 		<body>
 			<div class="site-shell">
 				<header class="masthead">
+					<div class="masthead__actions">
+						@themeToggle()
+					</div>
 					<a class="identity" href={ siteURL(basePath, "/") } aria-label={ "Página inicial de " + profile.Identity.DisplayName }>
 						@identityMark(basePath)
 						<span>{ profile.Identity.DisplayName }</span>
 					</a>
-					<div class="masthead__actions">
-						@themeToggle()
-					</div>
 				</header>
 				<main class="stage" id="content">
 					@HomePanel(profile, basePath)

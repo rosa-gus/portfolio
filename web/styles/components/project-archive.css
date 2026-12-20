@@ -816,11 +816,14 @@
 }
 
 .project-archive__floating {
-  --archive-floating-top: 5.75rem;
+  --archive-floating-top: 6.75rem;
+  --archive-floating-start: calc(var(--archive-grid-inset) + max(0px, (var(--archive-item-width) - var(--archive-folder-width)) / 2));
   position: absolute;
   z-index: 6;
   inset: var(--archive-floating-top) 0 auto;
+  width: calc(100% - var(--archive-floating-start));
   height: min(var(--window-height, 24rem), calc(100% - var(--archive-floating-top) - 0.75rem));
+  margin-inline-start: var(--archive-floating-start);
   scroll-margin-top: 2rem;
 }
 
@@ -1044,6 +1047,18 @@
     height: auto;
   }
 
+  .project-archive__toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .project-archive__toolbar button {
+    grid-column: 2;
+  }
+
+  .project-archive__heading {
+    padding-inline-start: 0;
+  }
+
   .project-archive__surface {
     grid-auto-rows: 8.25rem;
     align-content: start;
@@ -1066,11 +1081,12 @@
   }
 
   .project-archive__floating {
+    --archive-floating-start: 0px;
     position: relative;
     inset: auto;
     grid-row: 2;
     height: var(--window-height, 24rem);
-    margin-top: 2.5rem;
+    margin-top: 3.5rem;
   }
 
   .project-archive.is-consulting .project-archive__workspace > .scroll-area {

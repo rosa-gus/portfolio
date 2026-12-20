@@ -21,11 +21,10 @@
   }
 
   .about-panel {
-    --home-panel-padding-start: clamp(11rem, 41dvh, 24rem);
     align-content: start;
     gap: 1.5rem;
     width: min(100%, 34.375rem);
-    padding-top: var(--home-panel-padding-start);
+    padding-top: clamp(11rem, 41dvh, 24rem);
   }
 
   .about-panel__copy {
@@ -57,15 +56,8 @@
     overflow: visible;
   }
 
-  .stage .content-panel.is-home-swipe-preview {
-    top: var(--home-preview-top, 0px);
-    bottom: auto;
-    height: auto;
-    min-height: var(--home-preview-height, 0px);
-  }
-
-  .stage .contact-panel.is-home-swipe-preview {
-    height: var(--home-preview-height);
+  :is(.projects-panel, .career-panel) {
+    --panel-swipe-preview-size: auto;
   }
 
   .career-panel {
@@ -109,6 +101,44 @@
   .information-panel {
     gap: 1.5rem;
     padding-top: 0;
+  }
+
+  .about-panel {
+    grid-template-rows: auto auto auto;
+    gap: 0;
+  }
+
+  .about-panel__media {
+    position: relative;
+    z-index: auto;
+    inset: auto;
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+  }
+
+  .about-panel__media :is([data-about-image], [data-about-video]) {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    translate: none;
+  }
+
+  .about-panel__media::after,
+  .about-panel__copy::before {
+    content: none;
+  }
+
+  .about-panel__controls {
+    grid-row: 2;
+    margin-block-start: 0.75rem;
+  }
+
+  .about-panel__copy {
+    grid-row: 3;
+    margin-block-start: 1.5rem;
   }
 
   .contact-panel__body {
