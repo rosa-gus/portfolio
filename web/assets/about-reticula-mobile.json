@@ -1,15 +1,15 @@
 {
-  "source": "web/assets/brixiv_about.mp4",
+  "source": "brixiv_about.mp4",
   "source_sha256": "41236f688d74e97e2a811e28e76076cc1e0a8e23ff0f5293897b0b5495184b61",
   "frames": 440,
   "fps": "24",
   "width": 640,
   "dimensions": [
     640,
-    360
+    480
   ],
   "framing": {
-    "aspect": null,
+    "aspect": "4/3",
     "focus_x": 0.5
   },
   "curve": [
@@ -386,12 +386,12 @@
     "-pix_fmt",
     "yuv420p"
   ],
-  "bytes": 1218385,
-  "sha256": "80a23e16c41b795267558830a5297d94ad9d47f5a4c924e60070ac5f2855279a",
+  "bytes": 1860633,
+  "sha256": "6c3ebb9bb357caf84892d8a964f4e69e8a108eb68cf9a43cbbb4553e89ec9b83",
   "posters": {
     "last": {
-      "path": "/tmp/rosa-about-mobile.7n2EQ2/about-reticula-mobile-poster.webp",
-      "sha256": "2d7125336ab4e61888a743ecadb6a2b4702fe42989592f3e30e855999e58aad7",
+      "path": "web/assets/about-reticula-mobile-poster.webp",
+      "sha256": "e22a41bfd99b23cd970429d6e1abf3d2d171ce7aabce9dff779ffe974c327963",
       "frame": 439
     }
   },

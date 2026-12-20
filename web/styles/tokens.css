@@ -48,7 +48,9 @@
 }
 
 :root[data-theme="dark"],
-:root:has(.site-shell.is-about-current) {
+:root:has(.site-shell.is-about-current):not(:has(.is-panel-swiping)),
+.is-panel-swiping > .about-panel,
+.site-shell.is-about-current:has(.is-panel-swiping) > :is(.masthead, .command-bar) {
   color-scheme: dark;
   --color-surface-canvas: #0a0a09;
   --color-surface-raised: #131311;
@@ -59,7 +61,8 @@
   --color-emphasis: #fffefa;
 }
 
-:root:has(.site-shell.is-about-current) {
+:root:has(.site-shell.is-about-current):not(:has(.is-panel-swiping)),
+.is-panel-swiping > .about-panel {
   --color-surface-canvas: #000;
 }
 

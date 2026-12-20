@@ -292,7 +292,13 @@
   background: var(--color-surface-canvas);
 }
 
+.site-shell.is-about-current:has(.is-panel-swiping) {
+  background: #000;
+}
+
 .about-panel {
+  --panel-swipe-preview-size: auto;
+
   position: relative;
   isolation: isolate;
   grid-template-columns: minmax(0, 1fr) min(32%, 29rem);

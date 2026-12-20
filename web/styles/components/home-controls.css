@@ -18,9 +18,36 @@
   }
 }
 
-/* The navigation controller animates children, preserving fixed media layers. */
+/* The navigation controller coordinates entrances and the swipe preview. */
 .site-shell[data-panel-navigation] .content-panel.is-current {
   animation: none;
+}
+
+@keyframes panel-entrance-fade {
+  from { opacity: 0; }
+}
+
+@keyframes panel-entrance-content {
+  from {
+    opacity: 0;
+    translate: 0 var(--panel-entrance-offset, 6px);
+  }
+}
+
+@media (min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .site-shell:is(:not([data-panel-navigation]), [data-panel-entrance]) {
+    --panel-entrance-duration: 260ms;
+  }
+
+  .site-shell:is(:not([data-panel-navigation]), [data-panel-entrance]) > .command-bar,
+  .site-shell[data-panel-entrance] .content-panel.is-current > :is([data-panel-background]:not(.home__flower), .about-panel__controls) {
+    animation: panel-entrance-fade var(--panel-entrance-duration) ease-out both;
+  }
+
+  .site-shell:not([data-panel-navigation]) .home__reading-area,
+  .site-shell[data-panel-entrance] .content-panel.is-current > :not([data-panel-background], .about-panel__controls) {
+    animation: panel-entrance-content var(--panel-entrance-duration) ease-out both;
+  }
 }
 
 .stage {
@@ -31,105 +58,85 @@
   touch-action: auto;
 }
 
-.stage.is-home-swiping {
+.stage:has(> .is-panel-swipe-preview) {
   position: relative;
-  isolation: isolate;
-  overflow: clip;
 }
 
-.stage .content-panel.is-home-swipe-preview {
+:root:has(.stage.is-panel-swiping) {
+  overflow: hidden;
+}
+
+.stage.is-panel-swiping {
+  isolation: isolate;
+  overflow: clip;
+  overflow-clip-margin: var(--page-gutter);
+}
+
+.stage > .content-panel.is-panel-swipe-preview {
   position: absolute;
-  inset: 0;
+  inset: var(--panel-swipe-preview-top) 0 auto;
   display: grid;
+  height: var(--panel-swipe-preview-size, var(--panel-swipe-preview-height));
+  min-height: var(--panel-swipe-preview-height);
   animation: none;
   pointer-events: none;
 }
 
-.stage .is-home-swipe-active,
-.stage .is-home-swipe-preview {
-  --home-swipe-inset: calc(clamp(1rem, 4vw, 1.5rem) * min(1, var(--home-swipe-progress) * 8, (1 - var(--home-swipe-progress)) * 8));
-  position: relative;
-  min-width: 0;
-  padding: var(--home-swipe-inset);
-  padding-top: calc(var(--home-panel-padding-start, 0px) + var(--home-swipe-inset));
-  overflow: clip;
+.is-panel-swiping > :is(.is-panel-swipe-source, .is-panel-swipe-preview) {
+  --panel-swipe-progress-value: var(--panel-swipe-progress, 0);
+  --panel-swipe-frame-opacity: min(1, var(--panel-swipe-progress-value) * 8, (1 - var(--panel-swipe-progress-value)) * 8);
+  --panel-swipe-inset: calc(clamp(0.875rem, 4vw, 1.25rem) * var(--panel-swipe-frame-opacity));
   isolation: isolate;
+  overflow: hidden;
+  padding-block:
+    calc(var(--panel-swipe-padding-block-start, 0px) + var(--panel-swipe-inset))
+    calc(var(--panel-swipe-padding-block-end, 0px) + var(--panel-swipe-inset));
+  padding-inline:
+    calc(var(--panel-swipe-padding-inline-start, 0px) + var(--panel-swipe-inset))
+    calc(var(--panel-swipe-padding-inline-end, 0px) + var(--panel-swipe-inset));
   background: var(--color-surface-canvas);
-  transform-origin: center;
-  will-change: transform;
 }
 
-.stage .is-home-swipe-preview {
-  position: absolute;
-  z-index: 0;
+.is-panel-swiping :is([data-scroll-area-viewport], .home__reading-area) {
+  overflow: hidden;
 }
 
-.stage .is-home-swipe-active {
-  --home-swipe-shadow: light-dark(rgb(54 41 48 / 0.16), rgb(0 0 0 / 0.32));
-  z-index: 1;
-  box-shadow: 0.6rem 0 1.8rem var(--home-swipe-shadow), -0.6rem 0 1.8rem var(--home-swipe-shadow);
-}
-
-.stage .about-panel:is(.is-home-swipe-active, .is-home-swipe-preview) {
-  background: #000;
-}
-
-.is-home-swipe-active::after,
-.is-home-swipe-preview::after {
+.is-panel-swiping > :is(.is-panel-swipe-source, .is-panel-swipe-preview)::after {
   position: absolute;
   z-index: 5;
   inset: 0;
   border: 1px solid var(--color-border-strong);
   content: "";
   pointer-events: none;
-  opacity: min(1, calc(var(--home-swipe-progress) * 8), calc((1 - var(--home-swipe-progress)) * 8));
+  opacity: var(--panel-swipe-frame-opacity);
+  transition: opacity var(--panel-swipe-duration, 0ms) ease-out;
 }
 
-.is-home-swipe-active {
-  transform: translate3d(var(--home-swipe-offset), 0, 0)
-    scale(calc(1 - var(--home-swipe-progress) * 0.025));
+.is-panel-swiping > .is-panel-swipe-source {
+  z-index: 1;
+  box-shadow: 0.6rem 0 1.8rem var(--panel-swipe-shadow), -0.6rem 0 1.8rem var(--panel-swipe-shadow);
+  --panel-swipe-shadow: light-dark(rgb(54 41 48 / 0.16), rgb(0 0 0 / 0.32));
+  translate: var(--panel-swipe-offset, 0px);
+  scale: calc(1 - var(--panel-swipe-progress-value) * 0.025);
 }
 
-.is-home-swipe-preview {
-  transform: translate3d(calc(var(--home-swipe-direction) * (1 - var(--home-swipe-progress)) * 20px), 0, 0)
-    scale(calc(0.95 + var(--home-swipe-progress) * 0.05));
+.is-panel-swiping > .is-panel-swipe-preview {
+  translate: calc(var(--panel-swipe-travel) * (1 - var(--panel-swipe-progress-value)));
+  scale: calc(0.95 + var(--panel-swipe-progress-value) * 0.05);
 }
 
-.about-panel.is-home-swipe-active {
-  transform: translate3d(var(--home-swipe-offset), 0, 0);
+.is-panel-swiping > .about-panel {
+  scale: 1;
 }
 
-.about-panel.is-home-swipe-preview {
-  transform: translate3d(calc(var(--home-swipe-direction) * (1 - var(--home-swipe-progress)) * 20px), 0, 0);
-}
-
-.is-home-swipe-settling > .content-panel {
-  transition:
-    transform var(--home-swipe-duration, 340ms) cubic-bezier(0.2, 0.65, 0.3, 1),
-    padding var(--home-swipe-duration, 340ms) cubic-bezier(0.2, 0.65, 0.3, 1);
-}
-
-.is-home-swipe-settling > .content-panel::after {
-  transition: opacity var(--home-swipe-duration, 340ms) ease-out;
-}
-
-@media (min-width: 621px) {
-  .is-home-swiping > .content-panel > [data-panel-background] {
-    position: absolute;
-  }
-}
-
-@media (min-width: 901px) {
-  .information-panel {
-    --home-panel-padding-start: clamp(1rem, 4vh, 3rem);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .is-home-swipe-settling > .content-panel,
-  .is-home-swipe-settling > .content-panel::after {
-    transition: none;
-  }
+.is-panel-swiping > :is(.is-panel-swipe-source, .is-panel-swipe-preview) > [data-panel-swipe-fixed-media] {
+  position: absolute;
+  inset: auto;
+  top: var(--panel-swipe-media-top);
+  left: var(--panel-swipe-media-left);
+  width: var(--panel-swipe-media-width);
+  height: var(--panel-swipe-media-height);
+  clip-path: var(--panel-swipe-media-clip);
 }
 
 @keyframes project-panel-in {

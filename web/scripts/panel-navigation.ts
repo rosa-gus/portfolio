@@ -6,15 +6,6 @@ import {
   type ScrollDirection,
 } from "./panel-wheel";
 
-const motion = {
-  exitDuration: 140,
-  enterDuration: 260,
-  contentDelay: 50,
-  exitDistance: 20,
-  enterDistance: 28,
-  easing: "cubic-bezier(0.16, 1, 0.3, 1)",
-};
-
 type NavigationOptions = {
   initialPanel?: { id: string; updateHistory: boolean };
   onChange: (panelID: string) => void;
@@ -43,8 +34,6 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
   let revision = 0;
   let resetSwipe = () => {};
 
-  shell.setAttribute("data-panel-navigation", "");
-
   const setTransitioning = (value: boolean) => {
     transitioning = value;
   };
@@ -52,49 +41,31 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
   const cancelAnimations = () => {
     animations.forEach((animation) => animation.cancel());
     animations.clear();
+    delete shell.dataset.panelEntrance;
+    shell.style.removeProperty("--panel-entrance-offset");
   };
 
-  const animatePanel = async (
-    panel: HTMLElement,
-    direction: ScrollDirection,
-    entering: boolean,
-  ) => {
-    if (reducedMotion.matches || !desktopWheel.matches) return;
-    // Animate content only: media backgrounds remain fixed to the viewport.
-    const targets = Array.from(panel.children).filter(
-      (child): child is HTMLElement =>
-        child instanceof HTMLElement &&
-        !child.matches("[data-panel-background]"),
+  const canAnimateEntrance = () => desktopWheel.matches && !reducedMotion.matches;
+
+  const animateEntrance = async (panel: HTMLElement, direction: ScrollDirection) => {
+    shell.dataset.panelEntrance = panel.id;
+    shell.style.setProperty("--panel-entrance-offset", `${6 * direction}px`);
+    if (panel.id === "case") {
+      const currentCase = panel.querySelector(".project-archive__case.is-current");
+      currentCase?.getAnimations().forEach((animation) => {
+        if (animation instanceof CSSAnimation && animation.animationName === "archive-case-reveal") animation.cancel();
+      });
+    }
+    const running = shell.getAnimations({ subtree: true }).filter((animation) =>
+      animation instanceof CSSAnimation && animation.animationName.startsWith("panel-entrance-"),
     );
-    const running = targets.map((target) => {
-      const controls = target.classList.contains("about-panel__controls");
-      const offset =
-        direction * (entering ? motion.enterDistance : -motion.exitDistance);
-      const displaced = {
-        opacity: 0,
-        transform: `translateY(${controls ? 0 : offset}px)`,
-      };
-      const resting = { opacity: 1, transform: "translateY(0)" };
-      const animation = target.animate(
-        entering ? [displaced, resting] : [resting, displaced],
-        {
-          duration: entering ? motion.enterDuration : motion.exitDuration,
-          delay: entering ? motion.contentDelay : 0,
-          easing: motion.easing,
-          fill: "both",
-        },
-      );
-      animations.add(animation);
-      return animation;
-    });
-    await Promise.all(
-      running.map((animation) => animation.finished.catch(() => {})),
-    );
+    running.forEach((animation) => animations.add(animation));
+    await Promise.all(running.map((animation) => animation.finished.catch(() => {})));
   };
 
-  const commit = (selected: HTMLElement, updateHistory: boolean) => {
-    const movingBetweenHomeAndAnotherSection =
-      selected !== active && (selected.id === "home" || active.id === "home");
+  const commit = (selected: HTMLElement, updateHistory: boolean, fromSwipe = false) => {
+    const scrollToTop = fromSwipe || (selected !== active &&
+      (selected.id === "home" || active.id === "home" || selected.id === "about" || active.id === "about"));
     panels.forEach((panel) => {
       panel.hidden = panel !== selected;
       panel.inert = false;
@@ -113,16 +84,18 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
       !!selected.querySelector("[data-panel-background]"),
     );
     if (updateHistory) history.replaceState(history.state, "", `#${selected.id}`);
-    if (movingBetweenHomeAndAnotherSection) {
+    if (fromSwipe) resetSwipe();
+    if (scrollToTop) {
       window.scrollTo({ top: 0, behavior: "instant" });
     }
     onChange(selected.id);
   };
 
-  const navigate = async (panelID: string, updateHistory = true, animate = true) => {
+  const navigate = async (panelID: string, updateHistory = true, source: "swipe" | "direct" = "direct") => {
     const selected = panels.find((panel) => panel.id === panelID);
     if (!selected) return;
-    resetSwipe();
+    const fromSwipe = source === "swipe";
+    if (!fromSwipe) resetSwipe();
     const request = ++revision;
     cancelAnimations();
     active.inert = false;
@@ -135,23 +108,15 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
     const previous = active;
     const direction: ScrollDirection =
       panels.indexOf(selected) > panels.indexOf(previous) ? 1 : -1;
+    const showEntrance = !fromSwipe && canAnimateEntrance();
     const moveFocus = previous.contains(document.activeElement);
+    const heading = moveFocus ? selected.querySelector<HTMLElement>("h1, h2") : null;
+    if (heading) heading.tabIndex = -1;
     previous.inert = true;
     try {
-      if (animate) await animatePanel(previous, direction, false);
-      if (request !== revision) return;
-
-      cancelAnimations();
-      commit(selected, updateHistory);
-      if (selected.id === "about" || previous.id === "about") {
-        window.scrollTo({ top: 0, behavior: "instant" });
-      }
-      if (moveFocus) {
-        const heading = selected.querySelector<HTMLElement>("h1, h2");
-        heading?.setAttribute("tabindex", "-1");
-        heading?.focus({ preventScroll: true });
-      }
-      if (animate) await animatePanel(selected, direction, true);
+      commit(selected, updateHistory, fromSwipe);
+      heading?.focus({ preventScroll: true });
+      if (showEntrance) await animateEntrance(selected, direction);
     } finally {
       if (request === revision) {
         cancelAnimations();
@@ -162,9 +127,16 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
   };
 
   resetSwipe = initializePanelSwipe({
+    shell,
     stage,
     panels,
-    navigate: (id) => { void navigate(id, true, false); },
+    getActivePanel: () => active,
+    canStart: (target) =>
+      !transitioning &&
+      !target.closest('a, button, input, select, textarea, summary, [contenteditable], [data-archive-carousel], [data-archive-floating], [data-archive-reader-cartridge], [data-axis="horizontal"][data-scrollable]') &&
+      !document.querySelector('dialog[open], [data-archive-floating]:not([hidden])') &&
+      !window.getSelection()?.toString(),
+    onCommit: (panel) => { void navigate(panel.id, true, "swipe"); },
   });
 
   links.forEach((link) => {
@@ -286,5 +258,17 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
   const hash = window.location.hash;
   const requestedPanel = panels.find((panel) => panel.id === initialPanel?.id);
   const initial = requestedPanel ?? panels.find((panel) => panel.id === hash.slice(1)) ?? active;
+  const showHomeEntrance = initial.id === "home" && canAnimateEntrance();
+  if (showHomeEntrance) shell.dataset.panelEntrance = "home";
+  shell.setAttribute("data-panel-navigation", "");
   commit(initial, Boolean(requestedPanel && initialPanel?.updateHistory && hash && hash !== `#${initial.id}`));
+  if (showHomeEntrance) {
+    const request = revision;
+    setTransitioning(true);
+    void animateEntrance(initial, 1).finally(() => {
+      if (request !== revision) return;
+      cancelAnimations();
+      setTransitioning(false);
+    });
+  }
 };
