@@ -1,7 +1,20 @@
+import { cycleFolioGlyphs } from "./folio-glyphs";
+
+const animateEntranceGlyphs = (story: HTMLElement) => {
+  const entrance = story.querySelector<HTMLElement>(".project-content__entrance");
+  const reveal = entrance?.getAnimations()[0];
+  if (!entrance || !reveal || window.location.hash) return;
+
+  const mark = entrance.querySelector<HTMLElement>(".project-content__edition-mark");
+  const stop = mark && cycleFolioGlyphs(mark);
+  if (stop) void reveal.finished.then(stop, stop);
+};
+
 export const initializeProjectStories = () => {
   document
     .querySelectorAll<HTMLElement>("[data-project-story]")
     .forEach((story) => {
+      animateEntranceGlyphs(story);
       const page = story.closest<HTMLElement>(".project-page");
       const header = page?.querySelector<HTMLElement>(".project-page__header");
       const index = story.querySelector<HTMLElement>(".project-note__index");

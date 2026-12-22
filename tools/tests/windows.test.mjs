@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { stripTypeScriptTypes } from "node:module";
 import { runInNewContext } from "node:vm";
 import test from "node:test";
-import { cancelWindowShake } from "../../web/scripts/window-motion.ts";
+import { cancelWindowShake, windowCloseDuration } from "../../web/scripts/window-motion.ts";
 
 const source = stripTypeScriptTypes(readFileSync(new URL("../../web/scripts/windows.ts", import.meta.url), "utf8")
   .replace(/^import .*;\n/gm, "").replace("export const initializeWindows", "globalThis.initializeWindows"));
@@ -82,7 +82,7 @@ const scene = ({ hasRecord = false, href = "https://example.com/" } = {}) => {
     history: { state: {}, replaceState(_state, _title, url) { window.location.href = url.href; } },
   });
   const scope = { document, window, Event, Element, URL, URLSearchParams,
-    initializeWindowLayout() {}, fitWindowMedia() {}, cancelWindowShake,
+    initializeWindowLayout() {}, fitWindowMedia() {}, cancelWindowShake, windowCloseDuration,
     dismissWindowHelp() { if (!help) return false; help = false; return true; },
   };
   runInNewContext(source, scope);
@@ -97,7 +97,7 @@ const scene = ({ hasRecord = false, href = "https://example.com/" } = {}) => {
   return { dialog, trigger, handle, closeButton, window, preference, controller, emit, document, link,
     toggle, record, recordClose, recordHandle, desktop,
     open() { emit(document, "click", { target: trigger }); flush(frames); },
-    finishClose() { flush(timers); flush(timers); },
+    finishClose() { flush(timers); },
     focused: () => focused, counts: () => ({ beforeOpen, opens, closings }),
     setHelp: value => { help = value; },
   };
@@ -143,6 +143,8 @@ test("shared modal lifecycle opens from its ID and restores trigger focus on clo
   s.emit(s.closeButton, "click");
   assert.equal(s.dialog.inert, true);
   assert.equal(s.dialog.open, true);
+  assert.equal(s.dialog.classList.contains("is-open"), true);
+  assert.equal(s.dialog.classList.contains("is-closing"), true);
   s.finishClose();
   assert.equal(s.dialog.open, false);
   assert.equal(s.dialog.inert, false);

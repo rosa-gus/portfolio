@@ -1,0 +1,56 @@
+{
+  "source": "404.mp4",
+  "source_sha256": "3fdc5b0a9e81daa5d8d0c90379f9dd5f682024f9d8860cc50c060576fa2e7d36",
+  "algorithm": "rosa-reticle",
+  "algorithm_version": "0.1.0",
+  "treatment_profile": "black",
+  "color": "grayscale",
+  "prepared_dimensions": [
+    640,
+    360
+  ],
+  "pixel_block": [
+    2,
+    2
+  ],
+  "upscaling": "nearest-neighbor",
+  "upscaling_scope": "reticle_only",
+  "reticle_strength": 0.7,
+  "dimensions": [
+    1280,
+    720
+  ],
+  "fps": "24000/1001",
+  "frames": 213,
+  "duration_seconds": 8.884,
+  "video": {
+    "codec": "vp9",
+    "file": "reticula.webm",
+    "bytes": 1557436,
+    "sha256": "c5610f00a87a938713b99b8269fd7701797ff93fa4c2b9e637888add320f0cec"
+  },
+  "poster": {
+    "frame": 0,
+    "file": "reticula-poster.webp",
+    "bytes": 236748,
+    "sha256": "4d19987e1ad5a6a55a70e99359db6d63e7eb8f00a54bdc24db2450089aa72c49"
+  },
+  "preprocessing": {
+    "blend_with_black": 0.45,
+    "playback_rate": 1
+  },
+  "flashlight_video": {
+    "codec": "vp9",
+    "file": "lanterna.webm",
+    "dimensions": [
+      2560,
+      720
+    ],
+    "layout": [
+      "reticle",
+      "clean"
+    ],
+    "bytes": 2292041,
+    "sha256": "d12367c536f35263c76d8fde5c8a93b4ad7aae9db1af840f0b8793b16ccd5f31"
+  }
+}

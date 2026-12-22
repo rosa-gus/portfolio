@@ -390,7 +390,7 @@
   "sha256": "6c3ebb9bb357caf84892d8a964f4e69e8a108eb68cf9a43cbbb4553e89ec9b83",
   "posters": {
     "last": {
-      "path": "web/assets/about-reticula-mobile-poster.webp",
+      "path": "reticula-mobile-poster.webp",
       "sha256": "e22a41bfd99b23cd970429d6e1abf3d2d171ce7aabce9dff779ffe974c327963",
       "frame": 439
     }

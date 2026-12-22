@@ -31,6 +31,12 @@ const vite = await createServer({
     fs: { allow: [resolve("web"), resolve("node_modules")] },
     proxy: {
       "^/(?:\\?|$|case(?:/|$)|article(?:/|$)|_templ/reload/)": `http://${host}:${reloadPort}`,
+      "^/(?!@|web/|node_modules/)": {
+        target: `http://${host}:${reloadPort}`,
+        bypass(request) {
+          if (!request.headers.accept?.includes("text/html")) return request.url;
+        },
+      },
     },
   },
 });

@@ -93,6 +93,9 @@ func exportSite(ctx context.Context, cfg config) (string, error) {
 	if err := render("/", filepath.Join(temporary, "index.html"), views.Home(portfolio.Profile, portfolio.Projects, portfolio.HomeArchive, cfg.basePath, publicURL)); err != nil {
 		return "", err
 	}
+	if err := renderPage(ctx, filepath.Join(temporary, "404.html"), views.NotFoundPage(cfg.basePath)); err != nil {
+		return "", err
+	}
 
 	for _, project := range portfolio.Projects {
 		if project.Slug == "" || project.Title == "" {

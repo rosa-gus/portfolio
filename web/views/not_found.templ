@@ -1,0 +1,46 @@
+package views
+
+templ NotFoundPage(basePath string) {
+	<!DOCTYPE html>
+	<html lang="pt-BR">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<meta name="robots" content="noindex"/>
+			<title>Página não encontrada · rosa gus</title>
+			@siteIcons(basePath)
+			@themeHead()
+			@appAssets(basePath)
+		</head>
+		<body>
+			<main class="not-found" data-not-found>
+				<video
+					class="not-found__water"
+					src={ siteURL(basePath, "/not-found/reticula.webm") }
+					poster={ siteURL(basePath, "/not-found/reticula-poster.webp") }
+					preload="none"
+					muted
+					loop
+					playsinline
+					aria-hidden="true"
+				></video>
+				<canvas
+					class="not-found__water not-found__light"
+					data-not-found-light={ siteURL(basePath, "/not-found/lanterna.webm") }
+					data-not-found-light-on={ siteURL(basePath, "/audio/flashlight_on.mp3") }
+					data-not-found-light-off={ siteURL(basePath, "/audio/flashlight_off.mp3") }
+					aria-hidden="true"
+					hidden
+				></canvas>
+				<div class="not-found__message">
+					<p class="not-found__status meta-text"><span>404</span><span class="inline-divider" aria-hidden="true"></span><span>Página não encontrada</span></p>
+					<h1>você se entregou ao sortilégio das curvas do mar</h1>
+					<a class="text-action" href={ siteURL(basePath, "/#case") } data-not-found-back>
+						@ArrowGlyph("left")
+						<span class="not-found__back-label">Voltar à margem</span>
+					</a>
+				</div>
+			</main>
+		</body>
+	</html>
+}

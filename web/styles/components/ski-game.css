@@ -36,11 +36,6 @@
   .ski-game__message.is-over .ski-game__message-content {
     animation: ski-results-in 200ms ease-out both;
   }
-  .ski-game__wave-letter {
-    display: inline-block;
-    white-space: pre;
-    animation: ski-game-over-wave 2.4s ease-in-out var(--wave-delay) infinite;
-  }
   .ski-game__results {
     margin-top: 0.45rem;
     font-variant-numeric: tabular-nums;
@@ -86,22 +81,8 @@
       transform: translateY(4px);
     }
   }
-  @keyframes ski-game-over-wave {
-    0%,
-    50%,
-    100% {
-      transform: translateY(0);
-    }
-    25% {
-      transform: translateY(-1.5px);
-    }
-    75% {
-      transform: translateY(1.5px);
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .ski-game__message.is-over .ski-game__message-content,
-    .ski-game__wave-letter {
+    .ski-game__message.is-over .ski-game__message-content {
       animation: none;
     }
   }

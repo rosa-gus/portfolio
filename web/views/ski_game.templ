@@ -1,9 +1,6 @@
 package views
 
-import (
-	"fmt"
-	"portfolio/internal/portfolio"
-)
+import "portfolio/internal/portfolio"
 
 const skiCaptureMessage = "Alguém alcançou você."
 
@@ -25,12 +22,7 @@ templ SkiGame(basePath string, repository string) {
 					</section>
 					<p data-ski-message-text data-window-feature-status>Uma pista pela frente.</p>
 					<p data-ski-game-over hidden>
-						<span class="visually-hidden">{ skiCaptureMessage }</span>
-						<span aria-hidden="true">
-							for index, letter := range []rune(skiCaptureMessage) {
-								<span class="ski-game__wave-letter" style={ fmt.Sprintf("--wave-delay: %dms;", index*45) }>{ string(letter) }</span>
-							}
-						</span>
+						@TextWave(skiCaptureMessage)
 					</p>
 					<div class="ski-game__results" data-ski-results hidden>
 						<p class="ski-game__result-score"><strong data-ski-result-score>0</strong> pontos</p>

@@ -23,6 +23,7 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
     shell.querySelectorAll<HTMLAnchorElement>("[data-panel-target]"),
   );
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const desktopLayout = window.matchMedia("(min-width: 901px)");
   const desktopWheel = window.matchMedia(
     "(min-width: 901px) and (hover: hover) and (pointer: fine)",
   );
@@ -42,21 +43,19 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
     animations.forEach((animation) => animation.cancel());
     animations.clear();
     delete shell.dataset.panelEntrance;
-    shell.style.removeProperty("--panel-entrance-offset");
   };
 
-  const canAnimateEntrance = () => desktopWheel.matches && !reducedMotion.matches;
+  const canAnimateEntrance = () => desktopLayout.matches && !reducedMotion.matches;
 
-  const animateEntrance = async (panel: HTMLElement, direction: ScrollDirection) => {
+  const animateEntrance = async (panel: HTMLElement) => {
     shell.dataset.panelEntrance = panel.id;
-    shell.style.setProperty("--panel-entrance-offset", `${6 * direction}px`);
     if (panel.id === "case") {
       const currentCase = panel.querySelector(".project-archive__case.is-current");
       currentCase?.getAnimations().forEach((animation) => {
-        if (animation instanceof CSSAnimation && animation.animationName === "archive-case-reveal") animation.cancel();
+        if (animation instanceof CSSAnimation && animation.animationName.startsWith("panel-entrance-")) animation.cancel();
       });
     }
-    const running = shell.getAnimations({ subtree: true }).filter((animation) =>
+    const running = panel.getAnimations({ subtree: true }).filter((animation) =>
       animation instanceof CSSAnimation && animation.animationName.startsWith("panel-entrance-"),
     );
     running.forEach((animation) => animations.add(animation));
@@ -106,8 +105,6 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
 
     setTransitioning(true);
     const previous = active;
-    const direction: ScrollDirection =
-      panels.indexOf(selected) > panels.indexOf(previous) ? 1 : -1;
     const showEntrance = !fromSwipe && canAnimateEntrance();
     const moveFocus = previous.contains(document.activeElement);
     const heading = moveFocus ? selected.querySelector<HTMLElement>("h1, h2") : null;
@@ -116,7 +113,7 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
     try {
       commit(selected, updateHistory, fromSwipe);
       heading?.focus({ preventScroll: true });
-      if (showEntrance) await animateEntrance(selected, direction);
+      if (showEntrance) await animateEntrance(selected);
     } finally {
       if (request === revision) {
         cancelAnimations();
@@ -133,7 +130,7 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
     getActivePanel: () => active,
     canStart: (target) =>
       !transitioning &&
-      !target.closest('a, button, input, select, textarea, summary, [contenteditable], [data-archive-carousel], [data-archive-floating], [data-archive-reader-cartridge], [data-axis="horizontal"][data-scrollable]') &&
+      !target.closest('a, button, input, select, textarea, summary, [contenteditable], [data-archive-floating], [data-archive-reader-cartridge], [data-axis="horizontal"][data-scrollable]') &&
       !document.querySelector('dialog[open], [data-archive-floating]:not([hidden])') &&
       !window.getSelection()?.toString(),
     onCommit: (panel) => { void navigate(panel.id, true, "swipe"); },
@@ -242,8 +239,10 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
 
   desktopWheel.addEventListener("change", () => {
     gesture.reset();
+  });
+  desktopLayout.addEventListener("change", () => {
     // Finish a desktop transition immediately when switching to the mobile layout.
-    if (!desktopWheel.matches) {
+    if (!desktopLayout.matches) {
       cancelAnimations();
       setTransitioning(false);
     }
@@ -265,7 +264,7 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
   if (showHomeEntrance) {
     const request = revision;
     setTransitioning(true);
-    void animateEntrance(initial, 1).finally(() => {
+    void animateEntrance(initial).finally(() => {
       if (request !== revision) return;
       cancelAnimations();
       setTransitioning(false);

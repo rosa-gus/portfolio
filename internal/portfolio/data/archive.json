@@ -97,14 +97,14 @@
       "ref": "fuste-confere"
     },
     {
-      "id": "snake",
-      "type": "app",
-      "ref": "snake"
-    },
-    {
       "id": "ski",
       "type": "app",
       "ref": "ski"
+    },
+    {
+      "id": "snake",
+      "type": "app",
+      "ref": "snake"
     },
     {
       "id": "github",

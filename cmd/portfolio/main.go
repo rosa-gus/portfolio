@@ -53,35 +53,27 @@ func main() {
 
 func newHandler(publicURL string) http.Handler {
 	mux := http.NewServeMux()
+	serveNotFound := func(w http.ResponseWriter, r *http.Request) {
+		servePage(w, r, views.NotFoundPage(""), "The page could not be rendered.", templ.WithStatus(http.StatusNotFound))
+	}
 
 	mux.Handle("GET /assets/", http.FileServerFS(web.Static()))
 	mux.Handle("GET /favicon/", http.FileServerFS(web.Static()))
 	mux.Handle("GET /projects/", http.FileServerFS(web.Static()))
 	mux.Handle("GET /ski/", http.FileServerFS(web.Static()))
+	mux.Handle("GET /about/", http.FileServerFS(web.Static()))
+	mux.Handle("GET /audio/", http.FileServerFS(web.Static()))
+	mux.Handle("GET /not-found/", http.FileServerFS(web.Static()))
+	mux.HandleFunc("GET /", serveNotFound)
 
 	mux.HandleFunc("GET /manifest.json", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, web.Static(), "manifest.json")
-	})
-	mux.HandleFunc("GET /about.jpeg", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFileFS(w, r, web.Static(), "about.jpeg")
 	})
 	mux.HandleFunc("GET /cerejeira-light.png", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, web.Static(), "cerejeira-light.png")
 	})
 	mux.HandleFunc("GET /cerejeira-dark.png", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, web.Static(), "cerejeira-dark.png")
-	})
-	mux.HandleFunc("GET /about-reticula.webm", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFileFS(w, r, web.Static(), "about-reticula.webm")
-	})
-	mux.HandleFunc("GET /about-reticula-poster.webp", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFileFS(w, r, web.Static(), "about-reticula-poster.webp")
-	})
-	mux.HandleFunc("GET /about-reticula-mobile.webm", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFileFS(w, r, web.Static(), "about-reticula-mobile.webm")
-	})
-	mux.HandleFunc("GET /about-reticula-mobile-poster.webp", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFileFS(w, r, web.Static(), "about-reticula-mobile-poster.webp")
 	})
 	mux.HandleFunc("GET /og-image.png", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, web.Static(), "og-image.png")
@@ -92,7 +84,7 @@ func newHandler(publicURL string) http.Handler {
 	mux.HandleFunc("GET /case/{slug}", func(w http.ResponseWriter, r *http.Request) {
 		project, ok := portfolio.FindProject(r.PathValue("slug"))
 		if !ok {
-			http.NotFound(w, r)
+			serveNotFound(w, r)
 			return
 		}
 		servePage(w, r, views.ProjectPage(portfolio.Profile, project, "", publicURL), "The project could not be rendered.")
@@ -101,7 +93,7 @@ func newHandler(publicURL string) http.Handler {
 	serveArticle := func(w http.ResponseWriter, r *http.Request) {
 		document, ok := portfolio.FindArticle(r.PathValue("slug"))
 		if !ok {
-			http.NotFound(w, r)
+			serveNotFound(w, r)
 			return
 		}
 		if path, hasSlash := strings.CutSuffix(r.URL.Path, "/"); hasSlash {
@@ -119,13 +111,14 @@ func newHandler(publicURL string) http.Handler {
 	return mux
 }
 
-func servePage(w http.ResponseWriter, r *http.Request, page templ.Component, errorMessage string) {
-	templ.Handler(page, templ.WithErrorHandler(func(r *http.Request, err error) http.Handler {
+func servePage(w http.ResponseWriter, r *http.Request, page templ.Component, errorMessage string, options ...func(*templ.ComponentHandler)) {
+	options = append(options, templ.WithErrorHandler(func(r *http.Request, err error) http.Handler {
 		slog.ErrorContext(r.Context(), "page rendering failed", "path", r.URL.Path, "error", err)
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, errorMessage, http.StatusInternalServerError)
 		})
-	})).ServeHTTP(w, r)
+	}))
+	templ.Handler(page, options...).ServeHTTP(w, r)
 }
 
 func envOrDefault(name, fallback string) string {

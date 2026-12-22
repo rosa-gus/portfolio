@@ -76,7 +76,7 @@
           "src": "/projects/covers/abrigo-do-wlad.png",
           "alt": "Página de cães do Abrigo do Wlad exibindo três cães.",
           "label": "Capa",
-          "caption": "Página de cães do abrigo em layout desktop."
+          "caption": "Captura vertical do catálogo de cães do abrigo."
         },
         {
           "id": "public-home-mobile",
@@ -207,9 +207,9 @@
         {
           "id": "coleoptera-experiment-cover",
           "src": "/projects/covers/coleoptera-identifier.webp",
-          "alt": "Besouro preto sobre um tronco com musgo, em tons de verde e preto com dithering Bayer.",
+          "alt": "Besouro preto sobre um tronco com musgo, em retícula verde e preta.",
           "label": "Capa editorial",
-          "caption": "Fotografia de besouro tratada em verde e preto."
+          "caption": "Fotografia de besouro tratada com Rosa Retícula."
         },
         {
           "id": "terminal-analysis",

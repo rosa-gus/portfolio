@@ -2,6 +2,7 @@ import EmblaCarousel, { type EmblaCarouselType } from "embla-carousel";
 import { migrateStorageValue, storageKey } from "./storage";
 import { restoreArchivePositions, resolveArchiveCollisions, type ArchiveBounds, type ArchiveRect } from "./archive-layout";
 import { initializeArchiveComplaints } from "./archive-complaints";
+import { windowCloseDuration } from "./window-motion";
 
 type ItemPosition = { x: number; y: number };
 type ArchiveItem = HTMLButtonElement | HTMLAnchorElement;
@@ -56,7 +57,6 @@ export const initializeProjectArchive = () => {
   const previousFile = floating.querySelector<HTMLButtonElement>("[data-archive-files-prev]");
   const nextFile = floating.querySelector<HTMLButtonElement>("[data-archive-files-next]");
   const filePosition = floating.querySelector<HTMLElement>("[data-archive-files-position]");
-  const resetArchiveCarousels = new Map<string, () => void>();
   const fileCarousels = new Map<HTMLElement, EmblaCarouselType>();
   const positions = new Map<ArchiveItem, ItemPosition>();
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -78,6 +78,28 @@ export const initializeProjectArchive = () => {
   let readerScrollFrame = 0;
   let readerAnimation: Animation | undefined;
   let readerFlight: HTMLElement | undefined;
+
+  for (const item of items) {
+    const category = item.querySelector<HTMLElement>(".project-archive__item-category");
+    const line = category?.parentElement;
+    if (!category || !line) continue;
+
+    const measureCategory = () => {
+      const fullWidth = category.scrollWidth;
+      const overflow = fullWidth - line.clientWidth;
+      const characterCount = category.textContent?.trim().length ?? 0;
+      const hasOverflow = overflow > 0 && characterCount > 0;
+      if (hasOverflow) {
+        const steps = Math.ceil(overflow / (fullWidth / characterCount));
+        category.style.setProperty("--archive-category-steps", String(steps));
+        category.style.setProperty("--archive-category-duration", `${steps * 85}ms`);
+      }
+      category.toggleAttribute("data-category-overflow", hasOverflow);
+    };
+
+    item.addEventListener("pointerenter", measureCategory);
+    item.addEventListener("focus", measureCategory);
+  }
 
   const setReaderState = (state: "idle" | "ready" | "targeted" | "loaded" | "ejecting") => {
     if (!reader || !readerStatus || reader.dataset.state === state) return;
@@ -404,15 +426,13 @@ export const initializeProjectArchive = () => {
     saveArchiveState();
   };
 
-  const selectProject = (slug: string, restart = false) => {
+  const selectProject = (slug: string, animateReader = false) => {
     const selected = cases.find((card) => card.dataset.archiveCase === slug);
     if (!selected) return;
     const changed = !selected.classList.contains("is-current");
     setHighlightedProject(selected);
-    initializeArchiveCarousel(selected);
-    if (changed || restart) resetArchiveCarousels.get(slug)?.();
     if (changed && announcement) announcement.textContent = `${selected.querySelector("h2")?.textContent ?? "Projeto"} em destaque.`;
-    if (!restart && readerProject !== slug) {
+    if (!animateReader && readerProject !== slug) {
       loadReader(selected, false);
       if (!archive.closest("[hidden]")) saveArchiveState();
     }
@@ -495,76 +515,6 @@ export const initializeProjectArchive = () => {
     if (activeGroup) fileCarousels.get(activeGroup)?.scrollNext();
   });
 
-  const initializeArchiveCarousel = (caseCard: HTMLElement) => {
-    const slug = caseCard.dataset.archiveCase;
-    const root = caseCard.querySelector<HTMLElement>("[data-archive-carousel]");
-    const viewport = root?.querySelector<HTMLElement>(
-      "[data-archive-carousel-viewport]",
-    );
-    const caption = root?.querySelector<HTMLElement>(
-      "[data-archive-carousel-caption]",
-    );
-    const slides = Array.from(
-      viewport?.querySelectorAll<HTMLElement>(
-        ".project-archive__case-cover-slide",
-      ) ?? [],
-    );
-    const previousButton = caseCard.querySelector<HTMLButtonElement>(
-      "[data-archive-carousel-prev]",
-    );
-    const nextButton = caseCard.querySelector<HTMLButtonElement>(
-      "[data-archive-carousel-next]",
-    );
-    if (
-      !slug ||
-      !viewport ||
-      slides.length === 0 ||
-      resetArchiveCarousels.has(slug)
-    )
-      return;
-
-    const carousel = EmblaCarousel(viewport, {
-      align: "start",
-      containScroll: "trimSnaps",
-      direction: "ltr",
-      duration: reducedMotion.matches ? 0 : 24,
-      loop: false,
-      watchFocus: false,
-    });
-
-    const updateCarousel = () => {
-      const selectedIndex = carousel.selectedScrollSnap();
-      slides.forEach((slide, index) => {
-        const active = index === selectedIndex;
-        const image = slide.querySelector<HTMLImageElement>(
-          "[data-archive-carousel-image]",
-        );
-        if (active && image && !image.hasAttribute("src")) {
-          image.src = image.dataset.src ?? "";
-        }
-        slide.setAttribute("aria-hidden", String(!active));
-        slide.inert = !active;
-      });
-      const label = slides[selectedIndex]?.dataset.archiveCarouselLabel;
-      if (caption && label && caption.textContent !== label) {
-        caption.textContent = label;
-      }
-      if (previousButton) previousButton.disabled = !carousel.canScrollPrev();
-      if (nextButton) nextButton.disabled = !carousel.canScrollNext();
-    };
-
-    carousel.on("select", updateCarousel);
-    carousel.on("reInit", updateCarousel);
-    previousButton?.addEventListener("click", () => {
-      carousel.scrollPrev();
-    });
-    nextButton?.addEventListener("click", () => {
-      carousel.scrollNext();
-    });
-    resetArchiveCarousels.set(slug, () => carousel.scrollTo(0));
-    updateCarousel();
-  };
-
   const finishClose = (restoreFocus: boolean) => {
     window.clearTimeout(closeTimer);
     window.cancelAnimationFrame(openFrame);
@@ -612,10 +562,7 @@ export const initializeProjectArchive = () => {
     closing = true;
     floating.inert = true;
     floating.classList.add("is-closing");
-    closeTimer = window.setTimeout(() => {
-      floating.classList.remove("is-open");
-      closeTimer = window.setTimeout(() => finishClose(restoreFocus), 240);
-    }, 120);
+    closeTimer = window.setTimeout(() => finishClose(restoreFocus), windowCloseDuration);
   };
 
   const open = (source: HTMLButtonElement) => {
@@ -624,13 +571,13 @@ export const initializeProjectArchive = () => {
     if (!group) return;
     const files = Array.from(group.querySelectorAll<HTMLButtonElement>("[data-archive-file]"));
     if (files.length === 0) return;
-    const sourceRect = source.getBoundingClientRect();
     activeFolder = source;
     activeGroup = group;
     source.setAttribute("aria-expanded", "true");
     groups.forEach((item) => { item.hidden = item !== group; });
     title.textContent = source.dataset.folderLabel ?? "Coleção";
     count.textContent = `${files.length} ${files.length === 1 ? "projeto" : "projetos"}`;
+    floating.style.setProperty("--archive-visible-files", String(files.length));
     floating.setAttribute("aria-label", `Coleção ${source.dataset.folderLabel ?? ""}`);
     floating.hidden = false;
     floating.inert = false;
@@ -645,9 +592,6 @@ export const initializeProjectArchive = () => {
     const carousel = initializeFileCarousel(group);
     carousel?.scrollTo(selectedIndex, true);
     updateFileNavigation();
-    const pane = floating.getBoundingClientRect();
-    floating.style.transformOrigin = `${sourceRect.left + sourceRect.width / 2 - pane.left}px ${sourceRect.top + sourceRect.height / 2 - pane.top}px`;
-    floating.getBoundingClientRect();
     openFrame = window.requestAnimationFrame(() => {
       openFrame = 0;
       if (activeFolder !== source || closing) return;

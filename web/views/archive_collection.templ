@@ -36,12 +36,12 @@ templ ProjectArchiveFloating(folders []portfolio.ArchiveFolder, basePath string)
 										aria-label={ "Consultar projeto " + project.Title }
 									>
 										<span class="project-archive__file-cover">
-											if images := projectArchiveImages(project); len(images) > 0 {
+											if cover := projectArchiveCover(project); cover.Src != "" {
 												<img
-													src={ siteURL(basePath, images[0].Src) }
+													src={ siteURL(basePath, cover.Src) }
 													alt=""
-													width={ imageDimension(images[0].Width) }
-													height={ imageDimension(images[0].Height) }
+													width={ imageDimension(cover.Width) }
+													height={ imageDimension(cover.Height) }
 													loading="lazy"
 													decoding="async"
 												/>

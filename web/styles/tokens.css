@@ -20,7 +20,8 @@
   --radius-media: 2px;
 
   /* Type roles */
-  --type-font-editorial-title: 400 clamp(2.25rem, 3.1vw, 3.25rem) / 1.05 var(--font-display);
+  --type-font-editorial-title: 400 clamp(2rem, 2.55vw, 2.625rem) / 1.05 var(--font-display);
+  --type-tracking-editorial-title: -0.02em;
   --type-size-body: clamp(1rem, 1.25vw, 1.125rem);
   --type-size-lead: clamp(1.25rem, 1.65vw, 1.5rem);
   --type-size-meta: 0.7rem;

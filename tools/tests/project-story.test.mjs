@@ -6,11 +6,17 @@ import { test } from "node:test";
 
 const source = stripTypeScriptTypes(
   readFileSync(new URL("../../web/scripts/project-story.ts", import.meta.url), "utf8")
+    .replace(/^import .*;\n/gm, "")
     .replace("export const initializeProjectStories", "globalThis.initializeProjectStories"),
 );
+const folioSource = stripTypeScriptTypes(
+  readFileSync(new URL("../../web/scripts/folio-glyphs.ts", import.meta.url), "utf8")
+    .replace("export const cycleFolioGlyphs", "const cycleFolioGlyphs"),
+);
 
-const createNote = ({ mobile = false, hash = "" } = {}) => {
+const createNote = ({ mobile = false, hash = "", entrance = null } = {}) => {
   const frames = [];
+  const intervals = new Map();
   const viewport = Object.assign(new EventTarget(), {
     scrollTop: 0, clientHeight: 900, scrollHeight: 2400,
     getBoundingClientRect: () => ({ top: 0 }),
@@ -32,13 +38,15 @@ const createNote = ({ mobile = false, hash = "" } = {}) => {
   const page = { style: { setProperty() {} }, querySelector: () => box };
   const story = {
     closest: (selector) => selector === ".project-page" ? page : viewport,
-    querySelector: () => box,
+    querySelector: (selector) => selector === ".project-content__entrance" ? entrance : box,
     querySelectorAll: (selector) => selector === "[data-project-anchor]" ? links : sections,
   };
   const preference = Object.assign(new EventTarget(), { matches: mobile });
   const window = Object.assign(new EventTarget(), {
     location: { hash }, scrollY: 0, innerHeight: 900,
     matchMedia: () => preference,
+    setInterval(callback) { intervals.set(1, callback); return 1; },
+    clearInterval(id) { intervals.delete(id); },
     requestAnimationFrame(callback) { frames.push(callback); return frames.length; },
     history: { pushState(_state, _title, nextHash) { window.location.hash = nextHash; } },
   });
@@ -48,13 +56,31 @@ const createNote = ({ mobile = false, hash = "" } = {}) => {
     getComputedStyle: () => ({ scrollMarginTop: "94px" }),
     ResizeObserver: class { observe() {} },
   };
-  runInNewContext(source, scope);
+  runInNewContext(folioSource + source, scope);
   scope.initializeProjectStories();
   return {
-    links, sections, viewport, window, header: box,
+    links, sections, viewport, window, intervals, header: box,
     flush() { const pending = frames.splice(0); pending.forEach((callback) => callback()); },
   };
 };
+
+test("the entrance glyphs keep cycling through fixed rows until the overlay ends", async () => {
+  const rows = ["A", "B C D", "E"].map((textContent) => ({ textContent }));
+  let finish;
+  const finished = new Promise((resolve) => { finish = resolve; });
+  const entrance = { getAnimations: () => [{ finished }], querySelector: () => ({ querySelectorAll: () => rows }) };
+  const { intervals } = createNote({ entrance });
+  const tick = intervals.get(1);
+  tick();
+  assert.deepEqual(rows.map((row) => row.textContent), ["E", "C D A", "B"]);
+  for (let count = 0; count < 4; count++) tick();
+  assert.deepEqual(rows.map((row) => row.textContent), ["A", "B C D", "E"]);
+  tick();
+  assert.deepEqual(rows.map((row) => row.textContent), ["E", "C D A", "B"]);
+  finish();
+  await finished;
+  assert.equal(intervals.size, 0);
+});
 
 const click = (link, modifiers = {}) => {
   const event = Object.assign(new Event("click", { cancelable: true }), { button: 0, ...modifiers });

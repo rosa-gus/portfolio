@@ -35,24 +35,28 @@ templ ProjectArchive(archive portfolio.Archive, basePath string) {
 			@ProjectArchiveFloating(archive.Folders, basePath)
 		</div>
 		<div class="project-archive__cases" aria-live="polite">
-			for index, project := range archive.Projects {
-				@ArchiveCase(project, archive.Projects, index, basePath)
-			}
-			if highlighted.Slug != "" {
-				<section class="project-archive__reader-empty" data-archive-reader-empty aria-labelledby="archive-reader-title" tabindex="-1" hidden>
-					<div class="archive-reader__intro">
-						<div class="archive-reader__diamond" aria-hidden="true">
-							for _, row := range folioGlyphRows("ARCHIVE READER") {
-								<span>{ row }</span>
-							}
+			<div class="project-archive__sheet">
+				for index, project := range archive.Projects {
+					@ArchiveCase(project, archive.Projects, index, basePath)
+				}
+				if highlighted.Slug != "" {
+					<section class="project-archive__reader-empty" data-archive-reader-empty aria-labelledby="archive-reader-title" tabindex="-1" hidden>
+						<div class="archive-reader__intro">
+							<div class="archive-reader__diamond" aria-hidden="true">
+								for _, row := range folioGlyphRows("ARCHIVE READER") {
+									<span>{ row }</span>
+								}
+							</div>
+							<p>
+								<span class="archive-reader__hint--drag">Arraste um projeto até o leitor ou selecione-o na grade.</span>
+								<span class="archive-reader__hint--select">Selecione um projeto na grade.</span>
+							</p>
 						</div>
-						<p>
-							<span class="archive-reader__hint--drag">Arraste um projeto até o leitor ou selecione-o na grade.</span>
-							<span class="archive-reader__hint--select">Selecione um projeto na grade.</span>
-						</p>
-					</div>
-					<span class="archive-reader__guide" aria-hidden="true"></span>
-				</section>
+						<span class="archive-reader__guide" aria-hidden="true"></span>
+					</section>
+				}
+			</div>
+			if highlighted.Slug != "" {
 				<div class="archive-reader" data-archive-reader data-state="loaded" role="group" aria-labelledby="archive-reader-title" title="Archive Reader">
 					<span id="archive-reader-title" class="visually-hidden" lang="en">Archive Reader</span>
 					<span class="archive-reader__mark" aria-hidden="true"></span>

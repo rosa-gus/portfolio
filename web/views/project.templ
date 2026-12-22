@@ -31,19 +31,23 @@ templ ProjectNoteProse(content portfolio.MarkdownDocument, basePath, sectionID s
 templ ProjectContent(project portfolio.Project, basePath string) {
 	{{ sections := projectPageSections(project, basePath) }}
 	<article class="project-content project-content--page" style={ projectToneStyle(project.Tone) } data-project-story>
-
+		<div class="project-content__entrance" aria-hidden="true">
+			<div class="project-content__edition-mark">
+				for _, row := range projectFolioGlyphRows(project) {
+					<span>{ row }</span>
+				}
+			</div>
+		</div>
 		<div class="project-note">
 			<header class="project-note__opening">
-				<p class="project-note__coordinate meta-text">{ project.Year }</p>
-				<div class="project-content__edition-mark" aria-hidden="true">
-					for _, row := range projectFolioGlyphRows(project) {
-						<span>{ row }</span>
-					}
-				</div>
 				<div class="project-note__identity">
 					<h1>{ project.Title }</h1>
 					<p class="project-note__metadata meta-text">
-						<span>{ projectCategoryLabel(project.Category) }</span><span class="inline-divider" aria-hidden="true"></span><span>{ projectStatusLabel(project.Status) }</span>
+						<span>{ projectCategoryLabel(project.Category) }</span><span class="inline-divider inline-divider--outlined" aria-hidden="true"></span><span>{ projectStatusLabel(project.Status) }</span>
+						if project.Year != "" {
+							<span class="inline-divider" aria-hidden="true"></span>
+							<span>{ project.Year }</span>
+						}
 					</p>
 				</div>
 				if project.Summary != "" {

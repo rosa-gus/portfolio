@@ -15,6 +15,7 @@
 @import "./components/pixel-icon.css" layer(components);
 @import "./components/project-archive.css" layer(components);
 @import "./components/documents.css" layer(components);
+@import "./components/not-found.css" layer(components);
 
 @import "./components/tooltip.css" layer(components);
 @import "../scripts/society/styles.css" layer(components);

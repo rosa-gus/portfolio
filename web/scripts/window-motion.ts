@@ -1,5 +1,7 @@
 const shakes = new WeakMap<HTMLElement, Animation>();
 
+export const windowCloseDuration = 120;
+
 export const cancelWindowShake = (root: HTMLElement) => {
   const animation = shakes.get(root);
   shakes.delete(root);

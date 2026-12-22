@@ -23,30 +23,23 @@
   animation: none;
 }
 
-@keyframes panel-entrance-fade {
-  from { opacity: 0; }
+@keyframes panel-entrance-step {
+  from { opacity: 0.75; }
+  80%, to { opacity: 1; }
 }
 
-@keyframes panel-entrance-content {
-  from {
-    opacity: 0;
-    translate: 0 var(--panel-entrance-offset, 6px);
-  }
+@keyframes panel-entrance-rise {
+  from { translate: 0 4px; }
+  to { translate: 0 0; }
 }
 
-@media (min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .site-shell:is(:not([data-panel-navigation]), [data-panel-entrance]) {
-    --panel-entrance-duration: 260ms;
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
+  .site-shell[data-panel-navigation][data-panel-entrance] .content-panel.is-current {
+    animation: panel-entrance-step 150ms step-end;
   }
 
-  .site-shell:is(:not([data-panel-navigation]), [data-panel-entrance]) > .command-bar,
-  .site-shell[data-panel-entrance] .content-panel.is-current > :is([data-panel-background]:not(.home__flower), .about-panel__controls) {
-    animation: panel-entrance-fade var(--panel-entrance-duration) ease-out both;
-  }
-
-  .site-shell:not([data-panel-navigation]) .home__reading-area,
-  .site-shell[data-panel-entrance] .content-panel.is-current > :not([data-panel-background], .about-panel__controls) {
-    animation: panel-entrance-content var(--panel-entrance-duration) ease-out both;
+  .site-shell[data-panel-navigation][data-panel-entrance] .content-panel.is-current > :not([data-panel-background]) {
+    animation: panel-entrance-rise 150ms ease-out;
   }
 }
 

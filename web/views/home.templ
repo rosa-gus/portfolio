@@ -64,10 +64,10 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 					>
 						<div class="about-panel__media" data-panel-background data-about-media data-about-state="image" aria-hidden="true">
 							<picture>
-								<source media="(max-width: 620px)" srcset={ siteURL(basePath, "/about-reticula-mobile-poster.webp") }/>
+								<source media="(max-width: 620px)" srcset={ siteURL(basePath, "/about/reticula-mobile-poster.webp") }/>
 								<img
 									data-about-image
-									src={ siteURL(basePath, "/about-reticula-poster.webp") }
+									src={ siteURL(basePath, "/about/reticula-poster.webp") }
 									alt=""
 									decoding="async"
 									loading="lazy"
@@ -75,11 +75,11 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 							</picture>
 							<video data-about-video muted playsinline preload="none">
 								<source
-									src={ siteURL(basePath, "/about-reticula-mobile.webm") }
+									src={ siteURL(basePath, "/about/reticula-mobile.webm") }
 									media="(max-width: 620px)"
 									type="video/webm"
 								/>
-								<source src={ siteURL(basePath, "/about-reticula.webm") } type="video/webm"/>
+								<source src={ siteURL(basePath, "/about/reticula.webm") } type="video/webm"/>
 							</video>
 						</div>
 						<div class="about-panel__controls" role="group" aria-labelledby="about-study-title">

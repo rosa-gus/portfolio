@@ -31,6 +31,19 @@ func TestServePageDiscardsPartialHTMLOnRenderError(t *testing.T) {
 	}
 }
 
+func TestMissingPagesReturnNotFoundView(t *testing.T) {
+	handler := newHandler("https://example.com")
+	for _, path := range []string{"/missing", "/case/missing", "/article/missing"} {
+		t.Run(path, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, path, nil))
+			if response.Code != http.StatusNotFound || !strings.Contains(response.Body.String(), "<h1>você se entregou ao sortilégio das curvas do mar</h1>") {
+				t.Errorf("GET %s returned %d without the expected 404 view", path, response.Code)
+			}
+		})
+	}
+}
+
 func TestArticleRoutesAcceptTrailingSlash(t *testing.T) {
 	documents := portfolio.Documents
 	t.Cleanup(func() { portfolio.Documents = documents })

@@ -2,6 +2,7 @@
   --document-fold-size: 0px;
   --window-frame-opacity: 1;
   --window-shadow-opacity: 1;
+  --window-step-opacity: 0.55;
   --window-viewport-height: calc(100dvh - 5rem);
   position: fixed;
   width: min(var(--window-width, 36rem), calc(100vw - 2rem));
@@ -14,10 +15,6 @@
   background: transparent;
   color: var(--color-text-primary);
   opacity: 0;
-  transform: translateY(8px) scale(0.98);
-  transition:
-    opacity 180ms ease-out,
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
   isolation: isolate;
 }
 
@@ -26,8 +23,23 @@
 }
 .window.is-open {
   opacity: 1;
-  transform: none;
 }
+
+.window.is-closing {
+  opacity: var(--window-step-opacity);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .window.is-open:not(.is-closing) {
+    animation: window-open 120ms step-end;
+  }
+
+  @keyframes window-open {
+    from { opacity: var(--window-step-opacity); }
+    to { opacity: 1; }
+  }
+}
+
 .window.is-positioned {
   inset: auto;
   margin: 0;
@@ -35,10 +47,6 @@
 .window.is-support-pinned:not(.is-positioned) {
   inset-block: var(--window-support-top) auto;
   margin-block: 0;
-}
-.window.is-dragging {
-  transform: none;
-  transition: none;
 }
 .window[data-window-decoration="fold"] {
   --document-fold-size: 1.875rem;
@@ -61,10 +69,6 @@
   pointer-events: none;
   content: "";
   transition: opacity 80ms ease-out;
-}
-
-.window.is-closing::after {
-  opacity: 0;
 }
 
 .window__sheet {
@@ -197,8 +201,6 @@
   z-index: 4;
   --window-width: 21rem;
   --window-height: auto;
-  transform: none;
-  transition: opacity var(--transition-fast);
 }
 .window--record.is-behind {
   z-index: 0;
@@ -407,10 +409,5 @@
   }
   .window__commands {
     padding-inline: 0.75rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .window {
-    transition: none;
   }
 }

@@ -64,6 +64,10 @@ def profile_tables(settings: ReticleProfile) -> tuple[list[int], list[int]]:
     return tones, screen
 
 
+def apply_profile_tones(gray: Image.Image, tones: list[int]) -> Image.Image:
+    return ImageEnhance.Contrast(gray).enhance(1.1).point(engine.curve_lut()).point(tones)
+
+
 def treat_profile(image: Image.Image, width: int = 1200, *, profile: str = "original") -> Image.Image:
     """Return treated grayscale; never resample or blur the finished reticle."""
     profile_metadata(profile)
@@ -75,8 +79,7 @@ def treat_profile(image: Image.Image, width: int = 1200, *, profile: str = "orig
     gray = ImageOps.grayscale(source)
     if settings.blur_at_1280:
         gray = gray.filter(ImageFilter.GaussianBlur(settings.blur_at_1280 * source.width / 1280))
-    base = ImageEnhance.Contrast(gray).enhance(1.1).point(engine.curve_lut())
     tones, screen = profile_tables(settings)
-    base = base.point(tones)
+    base = apply_profile_tones(gray, tones)
     screened = engine.pairs_gray(base)
     return Image.composite(screened, base, base.point(screen))

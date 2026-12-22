@@ -1,0 +1,24 @@
+package views
+
+import (
+	"fmt"
+	"strings"
+)
+
+templ TextWave(text string) {
+	<span class="visually-hidden">{ text }</span>
+	<span aria-hidden="true">
+		{{ letterIndex := 0 }}
+		for index, word := range strings.Fields(text) {
+			if index > 0 {
+				{ " " }
+			}
+			<span class="text-wave__word">
+				for _, letter := range word {
+					<span class="text-wave__letter" style={ fmt.Sprintf("--wave-delay: %dms;", letterIndex*45) }>{ string(letter) }</span>
+					{{ letterIndex++ }}
+				}
+			</span>
+		}
+	</span>
+}

@@ -1,5 +1,5 @@
 import { dismissWindowHelp, fitWindowMedia, initializeWindowLayout } from "./window-layout";
-import { cancelWindowShake } from "./window-motion";
+import { cancelWindowShake, windowCloseDuration } from "./window-motion";
 
 type WindowFeature = (dialog: HTMLDialogElement) => { open: () => void };
 type WindowOptions = {
@@ -119,10 +119,7 @@ export const initializeWindows = ({ beforeOpen, loadFeatures }: WindowOptions = 
     dialog.inert = true;
     dialog.classList.add("is-closing");
     dialog.setAttribute("aria-busy", "true");
-    timer = window.setTimeout(() => {
-      dialog.classList.remove("is-open");
-      timer = window.setTimeout(finishClose, 240);
-    }, 120);
+    timer = window.setTimeout(finishClose, windowCloseDuration);
   };
 
   const open = (dialog: HTMLDialogElement, source: HTMLElement | null, id?: string) => {

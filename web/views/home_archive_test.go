@@ -31,6 +31,7 @@ func TestHomeRendersProjectArchive(t *testing.T) {
 		Slug:          "example-project",
 		Index:         "01",
 		Title:         "Example Project",
+		Category:      "Pesquisa em IA",
 		Capabilities:  []string{"interfaces"},
 		FeaturedStack: []string{"TypeScript", "Cloudflare Workers"},
 		Media: portfolio.ProjectMedia{
@@ -66,6 +67,8 @@ func TestHomeRendersProjectArchive(t *testing.T) {
 	assertContains(t, html, `data-archive-files="interfaces"`)
 	assertContains(t, html, `data-archive-file="example-project"`)
 	assertContains(t, html, `data-archive-project="example-project" data-archive-in-reader`)
+	assertContains(t, html, `aria-label="Carregar Example Project no leitor" aria-description="Pesquisa em IA"`)
+	assertContains(t, html, `class="project-archive__item-category">Pesquisa em IA</span>`)
 	assertContains(t, html, `data-archive-reader data-state="loaded"`)
 	assertContains(t, html, `lang="en">Archive Reader</span>`)
 	assertContains(t, html, `data-archive-reader-cartridge><img src="/portfolio/projects/covers/example-project.webp"`)
@@ -74,13 +77,14 @@ func TestHomeRendersProjectArchive(t *testing.T) {
 	assertContains(t, html, `class="archive-reader__diamond" aria-hidden="true"><span>A</span><span>R C H</span>`)
 	assertContains(t, html, `<span class="archive-reader__guide" aria-hidden="true"></span></section>`)
 	assertContains(t, html, `<template data-archive-reader-preview><img src="/portfolio/projects/covers/example-project.webp"`)
-	cover := strings.Index(html, `data-archive-carousel-label="Capa"`)
 	summary := strings.Index(html, `<header class="project-archive__case-summary">`)
 	actions := strings.Index(html, `data-archive-case-link`)
-	detail := strings.Index(html, `data-archive-carousel-label="Detalhe"`)
-	if cover < 0 || summary <= cover || actions <= summary || detail <= actions || strings.Count(html, `class="project-archive__case-summary"`) != 1 {
-		t.Fatal("the project summary and links must appear in the cover slide only")
+	cover := strings.Index(html, `class="project-archive__case-cover-image"`)
+	reader := strings.Index(html, `data-archive-reader data-state="loaded"`)
+	if summary < 0 || cover <= summary || actions <= cover || reader <= actions {
+		t.Fatal("the preview must render the summary, cover and actions before the shared reader")
 	}
+	assertNotContains(t, html, "/projects/example/detail.png")
 	if got, want := strings.Count(html, "data-archive-file=\"example-project\""), 1; got != want {
 		t.Errorf("archive file references = %d, want %d", got, want)
 	}

@@ -1,5 +1,5 @@
 {
-  "source": "web/assets/brixiv_about.mp4",
+  "source": "brixiv_about.mp4",
   "source_sha256": "41236f688d74e97e2a811e28e76076cc1e0a8e23ff0f5293897b0b5495184b61",
   "frames": 440,
   "fps": "24",
@@ -390,7 +390,7 @@
   "sha256": "f02c4d9f3a6275dd7aae729b17c797da53d19db4dc7c1653a6883fbe11a139a4",
   "posters": {
     "last": {
-      "path": "/tmp/rosa-about.sXRZbS/about-reticula-poster.webp",
+      "path": "reticula-poster.webp",
       "sha256": "7998f92b8c65d7bdcd63677725cff344686f665dfceb4d9468adf869d75f3dc9",
       "frame": 439
     }

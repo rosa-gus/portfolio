@@ -35,6 +35,21 @@ func TestExportCanonicalURLsServePagesWithoutRedirect(t *testing.T) {
 	if len(urls.URLs) < 2 || urls.URLs[0].Location != origin+basePath+"/" {
 		t.Fatalf("sitemap should include the home directory URL and case studies, got %v", urls.URLs)
 	}
+	notFound, err := os.ReadFile(filepath.Join(output, "404.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(notFound), `href="/portfolio/#case"`) ||
+		!strings.Contains(string(notFound), `src="/portfolio/not-found/reticula.webm"`) ||
+		!strings.Contains(string(notFound), `data-not-found-light="/portfolio/not-found/lanterna.webm"`) ||
+		strings.Contains(string(sitemap), "/404.html") {
+		t.Fatal("expected the 404 export to use the base path and stay out of the sitemap")
+	}
+	for _, name := range []string{"reticula.webm", "reticula-poster.webp", "lanterna.webm"} {
+		if _, err := os.Stat(filepath.Join(output, "not-found", name)); err != nil {
+			t.Errorf("missing 404 media %s: %v", name, err)
+		}
+	}
 
 	server := http.StripPrefix(basePath, http.FileServer(http.Dir(output)))
 	for _, entry := range urls.URLs {

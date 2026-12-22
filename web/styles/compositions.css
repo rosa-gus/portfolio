@@ -119,6 +119,32 @@
   height: 3px;
 }
 
+.inline-divider--outlined {
+  flex: none;
+  width: 16px;
+  height: 7px;
+  margin-inline: 0;
+  border: 1px solid currentColor;
+  background: transparent;
+}
+
+.text-wave__word,
+.text-wave__letter {
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .text-wave__letter {
+    animation: text-wave 2.4s ease-in-out var(--wave-delay) infinite;
+  }
+
+  @keyframes text-wave {
+    0%, 50%, 100% { transform: translateY(0); }
+    25% { transform: translateY(-1.5px); }
+    75% { transform: translateY(1.5px); }
+  }
+}
+
 .document-fold {
   --document-border-width: 1px;
   --document-fold-size: 1.875rem;

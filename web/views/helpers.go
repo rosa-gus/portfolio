@@ -57,10 +57,7 @@ func projectGridPreview(project portfolio.Project) portfolio.ProjectImage {
 			return portfolio.ProjectImage{Src: src, Width: width, Height: height}
 		}
 	}
-	if images := projectArchiveImages(project); len(images) > 0 {
-		return images[0]
-	}
-	return portfolio.ProjectImage{}
+	return projectArchiveCover(project)
 }
 
 func projectGridPreviewSources(project portfolio.Project, basePath string) string {
@@ -78,27 +75,12 @@ func projectGridPreviewSources(project portfolio.Project, basePath string) strin
 	return strings.Join(sources, ", ")
 }
 
-func projectArchiveImages(project portfolio.Project) []portfolio.ProjectImage {
-	images := make([]portfolio.ProjectImage, 0, 3)
+func projectArchiveCover(project portfolio.Project) portfolio.ProjectImage {
 	cover := projectCover(project)
 	if cover.Src == "" && len(project.Media.Items) > 0 {
-		cover = project.Media.Items[0]
+		return project.Media.Items[0]
 	}
-	if cover.Src != "" {
-		images = append(images, cover)
-	}
-
-	for _, image := range project.Media.Items {
-		if image.ID == cover.ID || image.Src == "" {
-			continue
-		}
-		images = append(images, image)
-		if len(images) == 3 {
-			break
-		}
-	}
-
-	return images
+	return cover
 }
 
 func imageDimension(value int) string {

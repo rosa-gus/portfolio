@@ -151,6 +151,20 @@ lossless WebPs at 86×58, 172×116, and 258×174 in
 `web/assets/projects/covers/previews`. Set `media.preview` to use one in the
 grid independently of the main cover.
 
+### Regenerate the 404 videos
+
+With FFmpeg (including `libvpx-vp9`), ffprobe, and the Python dependencies
+installed, run this from the repository root using the untreated clip.
+
+```sh
+python3 tools/rosa_reticula_404.py path/to/404.mp4 web/assets/not-found
+```
+
+The script uses the Rosa-retícula `black` profile with 2×2 reticle blocks. It
+replaces `reticula.webm`, `reticula-poster.webp` (the first frame), `reticula.json`,
+and `lanterna.webm`, which packs the reticle on the left and the clean image on
+the right.
+
 ## Build and deployment
 
 For the HTTP server, run `npm run build` and then `./bin/portfolio`.
@@ -183,6 +197,7 @@ root for crawlers to discover it.
 ## Credits
 
 - About video by [brixiv / Pexels](https://www.pexels.com/@brixiv/).
+- Original 404 video by [Sam Jae / Pexels](https://www.pexels.com/@sam-jae-5539525/).
 - Favicon photograph by [Diane Helentjaris / Unsplash](https://unsplash.com/@dhelentjaris).
 - Project photographs are credited in `media.coverCredit` in [projects.json](internal/portfolio/data/projects.json).
 - [Ski audio credits](web/scripts/games/ski/audio/README.md).

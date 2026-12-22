@@ -18,8 +18,7 @@
 .about-panel__title,
 .contact-panel__title {
   font: var(--type-font-editorial-title);
-  font-size: clamp(2rem, 2.55vw, 2.625rem);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--type-tracking-editorial-title);
   text-wrap: pretty;
 }
 

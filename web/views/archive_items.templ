@@ -57,6 +57,7 @@ templ ArchiveDocumentItem(id string, document portfolio.Document, basePath strin
 }
 
 templ ArchiveProjectItem(id string, project portfolio.Project, basePath string, inReader bool) {
+	{{ category := projectCategoryLabel(project.Category) }}
 	<button
 		class="project-archive__item project-archive__item--project"
 		type="button"
@@ -64,7 +65,10 @@ templ ArchiveProjectItem(id string, project portfolio.Project, basePath string, 
 		data-archive-id={ id }
 		data-archive-project={ project.Slug }
 		data-archive-in-reader?={ inReader }
-		aria-label={ "Consultar projeto " + project.Title }
+		aria-label={ "Carregar " + project.Title + " no leitor" }
+		if category != "" {
+			aria-description={ category }
+		}
 		aria-current={ fmt.Sprint(inReader) }
 	>
 		<span
@@ -74,7 +78,15 @@ templ ArchiveProjectItem(id string, project portfolio.Project, basePath string, 
 			@archiveProjectThumbnail(project, basePath)
 		</span>
 		<span class="project-archive__item-title">{ project.Title }</span>
-		<span class="project-archive__item-meta">{ project.Year }</span>
+		<span class="project-archive__item-meta" aria-hidden="true">
+			<span class="project-archive__item-category">
+				if category != "" {
+					{ category }
+				} else {
+					Projeto
+				}
+			</span>
+		</span>
 	</button>
 }
 
