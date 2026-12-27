@@ -16,8 +16,18 @@
 
 .project-page__actions {
   display: flex;
-  gap: 1.3rem;
+  flex: none;
+  gap: 0.75rem;
   align-items: center;
+  margin-inline-start: auto;
+}
+
+.project-page__actions > .inline-divider {
+  margin-inline: 0;
+}
+
+.project-page__actions a .ui-arrow {
+  margin-inline-start: 0.25em;
 }
 
 .project-page a:hover {
@@ -178,10 +188,14 @@
   overflow-wrap: anywhere;
 }
 
-.project-note__metadata {
+.project-note__metadata,
+.project-note__metadata-group {
   display: flex;
   align-items: center;
   gap: 5px;
+}
+
+.project-note__metadata {
   color: var(--color-text-muted);
 }
 

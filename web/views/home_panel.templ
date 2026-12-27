@@ -15,15 +15,26 @@ templ HomePanel(profile portfolio.ProfileContent, basePath string) {
 					</span>
 				</h1>
 				<p class="home__intro">
-					{ profile.Introduction.Heading + " " }
-					<a data-panel-target="about" href="#about">Saiba mais sobre mim</a>.
+					{ profile.Introduction.Heading }
 				</p>
-				<p class="home__practice">
-					{ "Minha " }<a data-panel-target="career" href="#career">trajetória</a>{ " passa por interfaces, APIs e automações. Se quiser conversar, " }<a data-panel-target="contact" href="#contact">entre em contato</a>.
-				</p>
-				<p class="home__archive">
-					{ "No " }<a data-panel-target="case" href="#case">acervo</a>{ ", reúno projetos de software, notas sobre como foram feitos e alguns joguinhos." }
-				</p>
+				<div class="home__practice">
+					<p>Desenho interfaces e implemento os fluxos por trás delas.</p>
+					<p>
+						<a class="home__panel-link" data-panel-target="about" href="#about">Como trabalho</a>
+					</p>
+				</div>
+				<div class="home__archive">
+					<h2>
+						<a href={ projectURL(basePath, "abrigo-do-wlad") }>
+							{ "Abrigo do Wlad " }
+							@ArrowGlyph("right")
+						</a>
+					</h2>
+					<p>Um site público e um painel de gestão para um abrigo de cães, com um <i lang="en">design system</i> que criei para as duas interfaces.</p>
+					<p>
+						<a class="home__panel-link" data-panel-target="case" href="#case">Explorar o Acervo</a>
+					</p>
+				</div>
 			</div>
 		</div>
 	</section>
