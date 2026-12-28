@@ -161,6 +161,10 @@
     align-self: baseline;
   }
 
+  .contact-card__mobile figcaption {
+    display: none;
+  }
+
   .section-heading--primary {
     padding-top: 0;
   }
@@ -181,13 +185,23 @@
   }
 
   .project-page__header {
-    padding-inline: 0.75rem;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    padding: 0.7rem 0.75rem;
   }
 
   .project-page__header nav,
   .project-page__controls,
   .project-page__actions {
     gap: 0.7rem;
+  }
+
+  .project-page__secondary-link {
+    display: none;
+  }
+
+  .project-note__metadata {
+    flex-wrap: wrap;
   }
 
   .command-bar {
@@ -207,20 +221,6 @@
 @media (pointer: coarse) {
   .projects-panel:focus-visible {
     outline: none;
-  }
-}
-
-@media (max-width: 360px) {
-  .project-page__header {
-    flex-wrap: wrap;
-    gap: 0.65rem;
-    padding-block: 0.7rem;
-  }
-
-  .project-page__actions {
-    width: 100%;
-    margin-left: auto;
-    justify-content: space-between;
   }
 }
 

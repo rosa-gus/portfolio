@@ -43,10 +43,14 @@ templ ProjectContent(project portfolio.Project, basePath string) {
 				<div class="project-note__identity">
 					<h1>{ project.Title }</h1>
 					<p class="project-note__metadata meta-text">
-						<span>{ projectCategoryLabel(project.Category) }</span><span class="inline-divider inline-divider--outlined" aria-hidden="true"></span><span>{ projectStatusLabel(project.Status) }</span>
+						<span>{ projectCategoryLabel(project.Category) }</span>
+						<span class="project-note__metadata-group">
+							<span class="inline-divider inline-divider--outlined" aria-hidden="true"></span><span>{ projectStatusLabel(project.Status) }</span>
+						</span>
 						if project.Year != "" {
-							<span class="inline-divider" aria-hidden="true"></span>
-							<span>{ project.Year }</span>
+							<span class="project-note__metadata-group">
+								<span class="inline-divider" aria-hidden="true"></span><span>{ project.Year }</span>
+							</span>
 						}
 					</p>
 				</div>
@@ -226,24 +230,24 @@ templ ProjectPage(profile portfolio.ProfileContent, project portfolio.Project, b
 						@themeToggle()
 					</div>
 					<div class="project-page__actions">
-						<nav aria-label="Links do projeto">
-							if project.Links.Live != "" {
-								<a href={ externalURL(project.Links.Live) } target="_blank" rel="noreferrer">
-									Site <span
-	class="ui-arrow ui-arrow--redirect"
-	aria-hidden="true"
->↑</span>
-								</a>
-							}
-							if project.Links.Repository != "" {
-								<a href={ externalURL(project.Links.Repository) } target="_blank" rel="noreferrer">
-									Código <span
-	class="ui-arrow ui-arrow--redirect"
-	aria-hidden="true"
->↑</span>
-								</a>
-							}
-						</nav>
+						<a href={ siteURL(basePath, "/#contact") }>Contato</a>
+						if project.Links.Live != "" || project.Links.Repository != "" {
+							<span class="inline-divider" aria-hidden="true"></span>
+							<nav aria-label="Links do projeto">
+								if project.Links.Live != "" {
+									<a href={ externalURL(project.Links.Live) } target="_blank" rel="noreferrer">
+										{ "Site " }
+										@ArrowGlyph("redirect")
+									</a>
+								}
+								if project.Links.Repository != "" {
+									<a class={ templ.KV("project-page__secondary-link", project.Links.Live != "") } href={ externalURL(project.Links.Repository) } target="_blank" rel="noreferrer">
+										{ "Código " }
+										@ArrowGlyph("redirect")
+									</a>
+								}
+							</nav>
+						}
 					</div>
 				</header>
 				<main>

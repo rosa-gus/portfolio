@@ -58,6 +58,7 @@ func newHandler(publicURL string) http.Handler {
 	}
 
 	mux.Handle("GET /assets/", http.FileServerFS(web.Static()))
+	mux.Handle("GET /contact/", http.FileServerFS(web.Static()))
 	mux.Handle("GET /favicon/", http.FileServerFS(web.Static()))
 	mux.Handle("GET /projects/", http.FileServerFS(web.Static()))
 	mux.Handle("GET /ski/", http.FileServerFS(web.Static()))

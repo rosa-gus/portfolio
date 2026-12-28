@@ -58,7 +58,7 @@ const templ = spawn("npm", [
   "--proxyport", String(reloadPort),
   "--open-browser=false",
   "--log-level", "warn",
-  "--watch-pattern", String.raw`\.(go|templ)$|/go\.(mod|sum)$|/internal/portfolio/data/.*\.(json|md)$|/web/assets/projects/|/tools/image_dimensions\.py$`,
+  "--watch-pattern", String.raw`\.(go|templ)$|/go\.(mod|sum)$|/internal/portfolio/data/.*\.(json|md)$|/web/assets/projects/|/web/assets/cerejeira@card\.png$|/tools/(image_dimensions|contact_card)\.py$`,
   "--ignore-pattern", String.raw`/(\.git|node_modules|bin|public|web/dist)(/|$)|_templ\.go$|/image-dimensions\.json$`,
   "--cmd", "npm run --silent dev:server",
 ], {

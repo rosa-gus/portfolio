@@ -18,6 +18,7 @@
   --color-text-on-media-muted: rgba(244, 244, 240, 0.72);
   --color-active-marker: light-dark(#963c49, #ff8e92);
   --radius-media: 2px;
+  --blur-backdrop: 12px;
 
   /* Type roles */
   --type-font-editorial-title: 400 clamp(2rem, 2.55vw, 2.625rem) / 1.05 var(--font-display);

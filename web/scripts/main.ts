@@ -11,6 +11,7 @@ import {
 } from "./project-gallery";
 import { initializeTooltips } from "./tooltip";
 import { initializeContactCopy } from "./contact";
+import { initializeContactCard } from "./contact-card";
 import { initializeAboutStudy } from "./about-study";
 import { initializeProjectStories } from "./project-story";
 import { initializeNotFound } from "./not-found";
@@ -29,6 +30,7 @@ try {
 
 initializeTooltips();
 initializeContactCopy();
+initializeContactCard();
 initializeAboutStudy();
 initializeProjectImageViewer();
 initializeProjectGalleries();
@@ -250,21 +252,25 @@ reducedMotion.addEventListener("change", () => {
   showAboutImage();
 });
 
-const archiveOpenID = new URLSearchParams(window.location.search).get("open");
-const initialArchiveItem = archiveOpenID
+const initialOpenID = new URLSearchParams(window.location.search).get("open");
+const standaloneWindowTrigger = initialOpenID
+  ? Array.from(document.querySelectorAll<HTMLButtonElement>(".site-shell button[data-window-open-id][data-window-trigger]"))
+    .find((item) => item.dataset.windowOpenId === initialOpenID && !item.disabled)
+  : undefined;
+const initialArchiveItem = initialOpenID && !standaloneWindowTrigger
   ? Array.from(document.querySelectorAll<HTMLButtonElement>(
     "#case [data-archive-surface] button[data-archive-id]:is([data-window-trigger], [data-archive-folder], [data-archive-project])",
   )).find((item) =>
-    item.dataset.archiveId === archiveOpenID && !item.disabled && !item.closest("[hidden]:not(#case)"),
+    item.dataset.archiveId === initialOpenID && !item.disabled && !item.closest("[hidden]:not(#case)"),
   )
   : undefined;
+const initialArchiveWindow = initialArchiveItem?.hasAttribute("data-window-trigger") ? initialArchiveItem : undefined;
+const initialArchiveSelection = initialArchiveWindow ? undefined : initialArchiveItem;
 
 let stopSociety: ReturnType<typeof initializeSociety>;
 
 initializePanelNavigation({
-  initialPanel: initialArchiveItem
-    ? { id: "case", updateHistory: initialArchiveItem.hasAttribute("data-window-trigger") }
-    : undefined,
+  initialPanel: initialArchiveSelection ? "case" : undefined,
   onChange: (panelID) => {
     if (panelID !== "case") {
       stopSociety?.();
@@ -281,12 +287,15 @@ initializePanelNavigation({
   },
 });
 
-if (initialArchiveItem) {
+const initialWindowTrigger = standaloneWindowTrigger ?? initialArchiveWindow;
+if (initialWindowTrigger) {
+  windows.openFromTrigger(initialWindowTrigger, "window");
+} else if (initialArchiveSelection) {
   window.requestAnimationFrame(() => {
-    if (initialArchiveItem.isConnected && !initialArchiveItem.closest("[hidden], [inert]")) {
-      initialArchiveItem.click();
+    if (initialArchiveSelection.isConnected && !initialArchiveSelection.closest("[hidden], [inert]")) {
+      initialArchiveSelection.click();
     }
   });
-} else if (archiveOpenID && !document.querySelector(".site-shell")) {
-  windows.openApp(archiveOpenID);
+} else if (initialOpenID && !document.querySelector(".site-shell")) {
+  windows.openApp(initialOpenID);
 }

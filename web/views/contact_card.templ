@@ -1,0 +1,42 @@
+package views
+
+import (
+	"strings"
+
+	"portfolio/internal/portfolio"
+)
+
+templ ContactCard(profile portfolio.ProfileContent, basePath string) {
+	{{
+		card := profile.Contact.Card
+		frontDescription := profile.Identity.Name + ", " + card.Occupation + ". " + card.Statement + " " + card.Description
+		if len(card.Tags) > 0 {
+			frontDescription += " Tecnologias: " + strings.Join(card.Tags, ", ") + "."
+		}
+		backDescription := "E-mail " + profile.Contact.Email + ". Portfólio " + card.PortfolioURL + "."
+		if profile.Contact.GitHubURL != "" {
+			backDescription += " GitHub " + profile.Contact.GitHubURL + "."
+		}
+	}}
+	@CardWindow(WindowOptions{ID: "contact-card", Title: "Cartão de visita", Class: "contact-card"}, contactCardActions(basePath, card.FileStem, profile.Identity.DisplayName)) {
+		<div class="contact-card__preview" id="contact-card-faces">
+			<div class="contact-card__faces">
+				<div class="contact-card__face" data-contact-card-front>
+					<img src={ siteURL(basePath, "/contact/" + card.FileStem + "-frente.png") } width="1600" height="960" alt={ frontDescription } loading="lazy"/>
+				</div>
+				<div class="contact-card__face" data-contact-card-back aria-hidden="true" inert>
+					<img src={ siteURL(basePath, "/contact/" + card.FileStem + "-verso.png") } width="1600" height="960" alt={ backDescription } loading="lazy"/>
+					<figure class="contact-card__mobile">
+						<div class="contact-card__qr" role="img" aria-label="QR code para abrir o cartão de visita no celular"></div>
+						<figcaption>salve no celular</figcaption>
+					</figure>
+				</div>
+			</div>
+		</div>
+	}
+}
+
+templ contactCardActions(basePath, stem, displayName string) {
+	<button class="contact-card__flip" type="button" data-contact-card-flip aria-controls="contact-card-faces">Virar cartão</button>
+	<a href={ siteURL(basePath, "/contact/" + stem + ".png") } download={ stem + ".png" } data-contact-card-origin={ "Via portfólio de " + displayName }>Salvar imagem</a>
+}

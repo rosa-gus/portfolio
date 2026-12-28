@@ -187,6 +187,7 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 									</a>
 									<button class="contact-panel__copy" type="button" data-contact-copy data-copy-value={ profile.Contact.Email } aria-describedby="contact-copy-status" hidden>Copiar</button>
 								</div>
+								<button class="contact-panel__card-trigger" type="button" data-window-trigger="contact-card" data-window-open-id="contact-card" aria-haspopup="dialog" aria-controls="contact-card">Ver cartão de visita</button>
 								<p
 									class="contact-panel__status"
 									id="contact-copy-status"
@@ -228,6 +229,7 @@ templ Home(profile portfolio.ProfileContent, projects []portfolio.Project, archi
 						</div>
 					</section>
 				</main>
+				@ContactCard(profile, basePath)
 				@DocumentNotes(archive.Documents, basePath)
 				@AppWindows(archive, basePath, profile.Contact.SourceURL)
 				<nav class="command-bar" aria-label="Seções principais">

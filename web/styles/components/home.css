@@ -84,6 +84,16 @@
   grid-area: archive;
 }
 
+.home__practice,
+.home__archive {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.home__archive h2 {
+  font-size: inherit;
+}
+
 .home__intro,
 .home__practice,
 .home__archive {
@@ -95,8 +105,16 @@
   font-weight: 650;
 }
 
+.home .home__panel-link {
+  font-weight: 400;
+}
+
 .home a:hover {
   color: var(--color-text-muted);
+}
+
+.home a .ui-arrow {
+  margin-inline-start: 0.25em;
 }
 
 @container home-reading (min-width: 46rem) {

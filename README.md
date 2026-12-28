@@ -7,7 +7,7 @@ poetics of the digital archive”.
 
 ## Development
 
-Requires Go 1.26+, Node.js 20.19+ or 22.12+ with npm, and Python 3.10+ with Pillow 10–12.
+Requires Go 1.26+, Node.js 20.19+ or 22.12+ with npm, and Python 3.10+ with the dependencies in `tools/requirements.txt`.
 
 ```sh
 npm install
@@ -23,6 +23,7 @@ the Go server and refresh image dimensions.
 | --- | --- |
 | `npm run assets:dev` | Watch the production asset bundle. |
 | `npm run assets:build` | Build assets and extract image dimensions. |
+| `npm run card:build` | Generate the contact card PNGs and QR SVG in `web/assets/contact/`. The asset build also runs it. |
 | `npm run generate` | Regenerate Go templates from `.templ` sources. |
 | `npm run check` | Check TypeScript types. |
 | `go test ./...` | Run Go tests. On a fresh checkout, build assets and generate templates first. |
@@ -37,7 +38,7 @@ Content catalogs and Markdown live in [internal/portfolio/data](internal/portfol
 
 | File or directory | Contents |
 | --- | --- |
-| `profile.json` | Identity, SEO, biography, career, and contact. |
+| `profile.json` | Identity, SEO, biography, career, contact, and card copy. |
 | `projects.json`, `cases/<slug>/` | Project metadata and Markdown case studies. |
 | `documents.json`, `documents/` | Notes and articles. |
 | `archive.json`, `apps.json` | Archive layout, collections, links, and app metadata. |
@@ -122,10 +123,10 @@ hidden. Adjust collection rules or project capabilities to remove it from the
 archive entirely. Startup and export validate catalog entries, including hidden
 ones. Remove references when deleting source content.
 
-Use `?open=<id>` on the home URL to open a visible app, note, or collection,
-or select a project card. For example, `/portfolio/?open=welcome` opens the
-welcome note. Apps and notes update the URL when opened or closed. Collections
-and project cards leave it as it is. On case and article pages, use an enabled
+On the home URL, `?open=<id>` opens a window over the current panel. For example,
+`/portfolio/?open=contact-card` opens the contact card over Home. A fragment such
+as `#contact` selects a panel independently. The parameter can also select a
+collection or project in the archive. On case and article pages, use an enabled
 app's slug, as in `[Play Ski](?open=ski)`.
 
 On wide screens, the underlined title in a note or app opens its metadata.

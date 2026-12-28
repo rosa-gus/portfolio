@@ -1,7 +1,7 @@
 {
   "name": "rosagus-portfolio",
   "private": true,
-  "version": "1.5.10",
+  "version": "1.6.0",
   "license": "AGPL-3.0-only",
   "homepage": "https://rosa-gus.github.io/portfolio",
   "repository": {
@@ -11,7 +11,8 @@
   "type": "module",
   "scripts": {
     "dev": "node tools/dev.mjs",
-    "dev:server": "python3 tools/image_dimensions.py && exec go run -tags portfolio_dev ./cmd/portfolio",
+    "dev:server": "python3 tools/contact_card.py && python3 tools/image_dimensions.py && exec go run -tags portfolio_dev ./cmd/portfolio",
+    "card:build": "python3 tools/contact_card.py",
     "images:covers": "python3 tools/dither.py",
     "assets:dev": "vite build --watch",
     "assets:build": "vite build",

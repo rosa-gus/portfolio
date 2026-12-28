@@ -69,6 +69,42 @@ templ Window(options WindowOptions, slots WindowSlots) {
 	}
 }
 
+templ ImageWindow(options WindowOptions, actions, companion templ.Component) {
+	<dialog id={ options.ID } class={ "window image-window", options.Class } data-window style={ windowStyle(options) } aria-labelledby={ options.ID + "-title" } { options.Attributes... }>
+		<div class="window__sheet image-window__frame" data-window-handle>
+			<header class="window__heading">
+				@windowTitle(options)
+				<div class="window__heading-actions image-window__actions">
+					if actions != nil {
+						@actions
+					}
+					<button class="window__close" type="button" data-window-close { options.CloseAttributes... }>Fechar</button>
+				</div>
+			</header>
+			{ children... }
+		</div>
+		if companion != nil {
+			@companion
+		}
+	</dialog>
+}
+
+templ CardWindow(options WindowOptions, actions templ.Component) {
+	<dialog id={ options.ID } class={ "window card-window", options.Class } data-window style={ windowStyle(options) } aria-label={ options.Title } { options.Attributes... }>
+		<div class="card-window__frame" data-window-handle>
+			<div class="card-window__body">
+				{ children... }
+			</div>
+			<div class="card-window__actions">
+				if actions != nil {
+					@actions
+				}
+				<button type="button" data-window-close { options.CloseAttributes... }>Fechar</button>
+			</div>
+		</div>
+	</dialog>
+}
+
 templ windowFrame(options WindowOptions, slots WindowSlots) {
 	{{ hasRecord := !options.Inline && len(slots.Record) > 0 }}
 	if options.Decoration == "tab" {
@@ -81,7 +117,7 @@ templ windowFrame(options WindowOptions, slots WindowSlots) {
 			}
 			<div class="window__heading-actions">
 				if hasRecord {
-					<button type="button" class="window__record-toggle" data-window-record-toggle aria-controls={ options.ID + "-record" } aria-haspopup="dialog" aria-expanded="false">Metadados</button>
+					@windowCompanionToggle(options.ID + "-record", "Metadados")
 				}
 				<button class="window__close" type="button" data-window-close { options.CloseAttributes... }>Fechar</button>
 			</div>
@@ -131,27 +167,37 @@ templ windowTitle(options WindowOptions) {
 	<h2 class="window__title" id={ options.ID + "-title" } { options.TitleAttributes... }>{ options.Title }</h2>
 }
 
-templ windowRecord(id string, fields []windowRecordField) {
+templ windowCompanionToggle(id, label string) {
+	<button type="button" class="window__record-toggle" data-window-record-toggle aria-controls={ id } aria-haspopup="dialog" aria-expanded="false">{ label }</button>
+}
+
+templ windowCompanion(id, title, closeLabel string) {
 	<dialog id={ id } class="window window--record" data-window-record aria-labelledby={ id + "-title" }>
-		@windowFrame(WindowOptions{ID: id, Title: "Metadados", CloseAttributes: templ.Attributes{"aria-label": "Fechar metadados"}}, WindowSlots{}) {
-			<dl class="window__record-fields">
-				for _, field := range fields {
-					<div>
-						<dt>{ field.Label }</dt>
-						<dd>
-							if field.Date != "" {
-								<time datetime={ field.Date }>{ documentDateLabel(field.Date) }</time>
-							} else if field.URL != "" {
-								<a href={ externalURL(field.URL) } target="_blank" rel="noreferrer">{ field.Value }<span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span></a>
-							} else {
-								{ field.Value }
-							}
-						</dd>
-					</div>
-				}
-			</dl>
+		@windowFrame(WindowOptions{ID: id, Title: title, CloseAttributes: templ.Attributes{"aria-label": closeLabel}}, WindowSlots{}) {
+			{ children... }
 		}
 	</dialog>
+}
+
+templ windowRecord(id string, fields []windowRecordField) {
+	@windowCompanion(id, "Metadados", "Fechar metadados") {
+		<dl class="window__record-fields">
+			for _, field := range fields {
+				<div>
+					<dt>{ field.Label }</dt>
+					<dd>
+						if field.Date != "" {
+							<time datetime={ field.Date }>{ documentDateLabel(field.Date) }</time>
+						} else if field.URL != "" {
+							<a href={ externalURL(field.URL) } target="_blank" rel="noreferrer">{ field.Value }<span class="ui-arrow ui-arrow--redirect" aria-hidden="true">↑</span></a>
+						} else {
+							{ field.Value }
+						}
+					</dd>
+				</div>
+			}
+		</dl>
+	}
 }
 
 // Rotate IBM Plex Mono's local upward glyph; FE0E forces text presentation.

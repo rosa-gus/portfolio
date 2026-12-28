@@ -2,6 +2,7 @@ import { dismissWindowHelp, fitWindowMedia, initializeWindowLayout } from "./win
 import { cancelWindowShake, windowCloseDuration } from "./window-motion";
 
 type WindowFeature = (dialog: HTMLDialogElement) => { open: () => void };
+type WindowInitialFocus = "close" | "window";
 type WindowOptions = {
   beforeOpen?: () => void;
   loadFeatures?: Record<string, () => Promise<WindowFeature>>;
@@ -122,14 +123,21 @@ export const initializeWindows = ({ beforeOpen, loadFeatures }: WindowOptions = 
     timer = window.setTimeout(finishClose, windowCloseDuration);
   };
 
-  const open = (dialog: HTMLDialogElement, source: HTMLElement | null, id?: string) => {
+  const open = (dialog: HTMLDialogElement, source: HTMLElement | null, id?: string, initialFocus: WindowInitialFocus = "close") => {
     close(false, true);
     beforeOpen?.();
     active = dialog;
     trigger = source;
     openID = id;
     returnFocus = true;
+    const focusTarget = dialog.querySelector<HTMLElement>(initialFocus === "window" ? "[data-window-handle]" : "[data-window-close]");
+    const focusWindow = initialFocus === "window" && focusTarget;
+    if (focusWindow) {
+      focusTarget.setAttribute("tabindex", "-1");
+      focusTarget.setAttribute("autofocus", "");
+    }
     dialog.showModal();
+    if (focusWindow) focusTarget.removeAttribute("autofocus");
     syncWindowURL(openID, true);
     fitWindowMedia(dialog);
     dialog.dispatchEvent(new Event("popup:open"));
@@ -139,26 +147,30 @@ export const initializeWindows = ({ beforeOpen, loadFeatures }: WindowOptions = 
       frame = 0;
       if (active !== dialog || closing) return;
       dialog.classList.add("is-open");
-      dialog.querySelector<HTMLButtonElement>("[data-window-close]")?.focus({ preventScroll: true });
+      focusTarget?.focus({ preventScroll: true });
     });
   };
 
   const openApp = (id: string, source: HTMLElement | null = null) => {
     const dialog = windows.find((item) => item.dataset.popup === id);
     if (!dialog) return false;
-    open(dialog, source, id);
+    open(dialog, source, id, "window");
     return true;
+  };
+
+  const openFromTrigger = (source: HTMLElement, initialFocus?: WindowInitialFocus) => {
+    const dialog = windows.find((item) => item.id === source.dataset.windowTrigger);
+    if (!dialog) return;
+    const { archiveId, popupTrigger, documentNoteTrigger, windowOpenId } = source.dataset;
+    const syncURL = popupTrigger !== undefined || documentNoteTrigger !== undefined;
+    open(dialog, source, windowOpenId ?? (syncURL ? archiveId : undefined), initialFocus);
   };
 
   document.addEventListener("click", (event) => {
     if (event.defaultPrevented || !(event.target instanceof Element)) return;
     const source = event.target.closest<HTMLElement>("[data-window-trigger]");
     if (source) {
-      const dialog = windows.find((item) => item.id === source.dataset.windowTrigger);
-      if (!dialog) return;
-      const { archiveId, popupTrigger, documentNoteTrigger } = source.dataset;
-      const syncURL = popupTrigger !== undefined || documentNoteTrigger !== undefined;
-      open(dialog, source, syncURL ? archiveId : undefined);
+      openFromTrigger(source);
       return;
     }
 
@@ -293,5 +305,5 @@ export const initializeWindows = ({ beforeOpen, loadFeatures }: WindowOptions = 
   reducedMotion.addEventListener("change", () => {
     if (closing && reducedMotion.matches) finishClose();
   });
-  return { close, openApp };
+  return { close, openApp, openFromTrigger };
 };
