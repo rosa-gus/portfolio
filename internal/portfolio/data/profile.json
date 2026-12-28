@@ -54,6 +54,14 @@
     "email": "rosagus.contato@protonmail.com",
     "githubURL": "https://github.com/rosa-gus",
     "linkedInURL": "",
-    "sourceURL": "https://github.com/rosa-gus/portfolio"
+    "sourceURL": "https://github.com/rosa-gus/portfolio",
+    "card": {
+      "fileStem": "rosa-gus",
+      "portfolioURL": "https://rosa-gus.github.io/portfolio/",
+      "occupation": "Desenvolvedor de software full-stack",
+      "statement": "Da interface às regras do sistema.",
+      "description": "Desenvolvo aplicações web, ferramentas para desktop e automações.",
+      "tags": ["React + TypeScript", "C# / .NET", "Python + IA"]
+    }
   }
 }

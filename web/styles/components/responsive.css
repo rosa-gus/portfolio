@@ -161,6 +161,10 @@
     align-self: baseline;
   }
 
+  .contact-card__mobile figcaption {
+    display: none;
+  }
+
   .section-heading--primary {
     padding-top: 0;
   }

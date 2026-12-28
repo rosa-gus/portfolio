@@ -669,6 +669,7 @@
 }
 
 .contact-panel__copy,
+.contact-panel__card-trigger,
 .contact-panel__channels {
   color: var(--color-text-secondary);
   font: var(--type-font-action);
@@ -678,7 +679,12 @@
   flex: none;
 }
 
+.contact-panel__card-trigger {
+  justify-self: start;
+}
+
 .contact-panel__copy,
+.contact-panel__card-trigger,
 .contact-panel__email,
 .contact-panel__channels a {
   text-decoration-line: underline;
@@ -702,6 +708,62 @@
 }
 
 .contact-panel__copy:hover,
+.contact-panel__card-trigger:hover,
 .contact-panel__channels a:hover {
   color: var(--color-text-primary);
+}
+
+.window.card-window.contact-card {
+  --window-width: clamp(15rem, calc((var(--window-viewport-height) - 4rem) * 5 / 3), 44rem);
+}
+
+.contact-card__preview {
+  aspect-ratio: 5 / 3;
+  overflow: hidden;
+  border-radius: 2.25% / 3.75%;
+  background: #ecdee1;
+}
+
+.contact-card__faces {
+  display: grid;
+  height: 100%;
+}
+
+.contact-card__face {
+  position: relative;
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+.contact-card__face img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.contact-card__face[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+.contact-card__flip {
+  margin-inline-end: auto;
+}
+
+.contact-card__mobile {
+  position: absolute;
+  inset: 50% 6% auto auto;
+  display: grid;
+  gap: 0.25rem;
+  width: 26%;
+  margin: 0;
+  translate: 0 -50%;
+  color: #655055;
+  font: var(--type-font-meta);
+  text-align: center;
+}
+
+.contact-card__qr {
+  aspect-ratio: 1;
+  background-color: #bc5058;
+  mask: url("/contact/qr.svg") center / contain no-repeat;
 }

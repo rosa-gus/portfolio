@@ -7,7 +7,7 @@ import {
 } from "./panel-wheel";
 
 type NavigationOptions = {
-  initialPanel?: { id: string; updateHistory: boolean };
+  initialPanel?: string;
   onChange: (panelID: string) => void;
 };
 
@@ -255,12 +255,12 @@ export const initializePanelNavigation = ({ initialPanel, onChange }: Navigation
   });
 
   const hash = window.location.hash;
-  const requestedPanel = panels.find((panel) => panel.id === initialPanel?.id);
+  const requestedPanel = panels.find((panel) => panel.id === initialPanel);
   const initial = requestedPanel ?? panels.find((panel) => panel.id === hash.slice(1)) ?? active;
   const showHomeEntrance = initial.id === "home" && canAnimateEntrance();
   if (showHomeEntrance) shell.dataset.panelEntrance = "home";
   shell.setAttribute("data-panel-navigation", "");
-  commit(initial, Boolean(requestedPanel && initialPanel?.updateHistory && hash && hash !== `#${initial.id}`));
+  commit(initial, false);
   if (showHomeEntrance) {
     const request = revision;
     setTransitioning(true);

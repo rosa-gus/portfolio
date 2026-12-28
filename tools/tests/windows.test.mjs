@@ -96,6 +96,7 @@ const scene = ({ hasRecord = false, href = "https://example.com/" } = {}) => {
   const flush = map => { for (const [n, callback] of [...map]) { map.delete(n); callback(); } };
   return { dialog, trigger, handle, closeButton, window, preference, controller, emit, document, link,
     toggle, record, recordClose, recordHandle, desktop,
+    flushFrames() { flush(frames); },
     open() { emit(document, "click", { target: trigger }); flush(frames); },
     finishClose() { flush(timers); },
     focused: () => focused, counts: () => ({ beforeOpen, opens, closings }),
@@ -133,6 +134,24 @@ test("the home trigger keeps its archive ID in the URL", () => {
   assert.equal(s.window.location.href, "https://example.com/?open=ski-custom-id");
   s.controller.close(false, true);
   assert.equal(s.window.location.href, "https://example.com/");
+});
+
+test("a window deep link focuses the window and keeps the selected panel", () => {
+  const href = "https://example.com/?open=contact-card#career";
+  const s = scene({ href });
+  s.trigger.dataset.windowOpenId = "contact-card";
+  const closest = s.trigger.closest.bind(s.trigger);
+  s.trigger.closest = selector => selector === "[hidden]" ? s.trigger : closest(selector);
+
+  s.controller.openFromTrigger(s.trigger, "window");
+  s.flushFrames();
+  assert.equal(s.dialog.open, true);
+  assert.equal(s.focused(), s.handle);
+  assert.equal(s.window.location.href, href);
+  s.controller.close(true, true);
+  assert.equal(s.dialog.open, false);
+  assert.equal(s.window.location.href, "https://example.com/#career");
+  assert.notEqual(s.focused(), s.trigger);
 });
 
 test("shared modal lifecycle opens from its ID and restores trigger focus on close", () => {

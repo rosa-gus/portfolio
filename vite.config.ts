@@ -6,12 +6,17 @@ import { readFileSync } from "node:fs";
 export default defineConfig({
   base: "./",
   plugins: [{
-    name: "project-image-dimensions",
+    name: "portfolio-image-assets",
     apply: "build",
     buildStart() {
       const root = import.meta.dirname;
       const script = resolve(root, "tools/image_dimensions.py");
       const catalog = resolve(root, "internal/portfolio/data/projects.json");
+      const contactCard = resolve(root, "tools/contact_card.py");
+      this.addWatchFile(contactCard);
+      this.addWatchFile(resolve(root, "internal/portfolio/data/profile.json"));
+      this.addWatchFile(resolve(root, "web/assets/cerejeira@card.png"));
+      execFileSync("python3", [contactCard], { stdio: "inherit" });
       this.addWatchFile(script);
       this.addWatchFile(catalog);
       execFileSync("python3", [script, "--root", root], { stdio: "inherit" });

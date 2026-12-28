@@ -1,7 +1,7 @@
 .window {
   --document-fold-size: 0px;
   --window-frame-opacity: 1;
-  --window-shadow-opacity: 1;
+  --window-halo-opacity: 1;
   --window-step-opacity: 0.55;
   --window-viewport-height: calc(100dvh - 5rem);
   position: fixed;
@@ -29,6 +29,10 @@
   opacity: var(--window-step-opacity);
 }
 
+.window [data-window-handle]:focus {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .window.is-open:not(.is-closing) {
     animation: window-open 120ms step-end;
@@ -52,23 +56,49 @@
   --document-fold-size: 1.875rem;
 }
 
-.window::after {
+.window.is-open:not(.card-window)::after,
+.card-window.is-open .card-window__body::after {
+  --window-halo-size: 36px;
+  --window-halo-bottom: var(--window-halo-size);
+  --window-halo-start:
+    transparent,
+    rgb(0 0 0 / 0.35) calc(var(--window-halo-size) / 2),
+    #000 var(--window-halo-size);
+  --window-halo-edges:
+    linear-gradient(
+      to right, var(--window-halo-start),
+      #000 calc(100% - var(--window-halo-size)),
+      rgb(0 0 0 / 0.35) calc(100% - var(--window-halo-size) / 2), transparent
+    ),
+    linear-gradient(
+      to bottom, var(--window-halo-start),
+      #000 calc(100% - var(--window-halo-bottom)),
+      rgb(0 0 0 / 0.35) calc(100% - var(--window-halo-bottom) / 2), transparent
+    );
   position: absolute;
   z-index: -1;
-  inset: 0;
-  background: light-dark(rgb(48 32 39 / 0.36), rgb(0 0 0 / 0.64));
-  clip-path: polygon(
-    0 0,
-    100% 0,
-    100% calc(100% - var(--document-fold-size)),
-    calc(100% - var(--document-fold-size)) 100%,
-    0 100%
-  );
-  opacity: var(--window-shadow-opacity);
-  transform: translate(2px, 3px);
+  inset: calc(-1 * var(--window-halo-size));
+  inset-block-end: calc(-1 * var(--window-halo-bottom));
+  -webkit-backdrop-filter: blur(var(--blur-backdrop)) brightness(0.94);
+  backdrop-filter: blur(var(--blur-backdrop)) brightness(0.94);
+  mask-image: var(--window-halo-edges);
+  mask-composite: intersect;
+  opacity: var(--window-halo-opacity);
   pointer-events: none;
   content: "";
   transition: opacity 80ms ease-out;
+}
+
+.window[data-window-decoration="fold"].is-open::after {
+  /* Project the cut onto the gradient's 45-degree axis, including the halo inset. */
+  --window-halo-fold-edge: calc((2 * var(--window-halo-size) + var(--document-fold-size)) * 0.707107);
+  mask-image:
+    var(--window-halo-edges),
+    linear-gradient(
+      135deg,
+      #000 calc(100% - var(--window-halo-fold-edge) - 8px),
+      transparent calc(100% - var(--window-halo-fold-edge))
+    );
 }
 
 .window__sheet {
@@ -83,6 +113,77 @@
   min-width: 0;
   border: 1px solid var(--color-border-subtle);
   background: var(--color-surface-raised);
+}
+
+.window.image-window {
+  --window-width: 44rem;
+}
+
+.image-window > .image-window__frame {
+  display: block;
+  overflow: auto;
+  border-color: var(--color-border-strong);
+  cursor: grab;
+  touch-action: none;
+}
+
+.image-window.is-dragging > .image-window__frame {
+  cursor: grabbing;
+}
+
+.image-window__frame > .window__heading > .window__title {
+  flex-basis: auto;
+  min-width: 0;
+}
+
+.image-window__actions {
+  max-width: 100%;
+  flex-wrap: wrap;
+  font: var(--type-font-action);
+}
+
+.window.card-window {
+  --window-width: 44rem;
+}
+
+.card-window__frame {
+  cursor: grab;
+  touch-action: none;
+}
+
+.card-window__body {
+  position: relative;
+}
+
+.card-window.is-open .card-window__body::after {
+  --window-halo-bottom: 48px;
+}
+
+.card-window.is-dragging .card-window__frame {
+  cursor: grabbing;
+}
+
+.card-window__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0.15rem;
+  color: var(--color-text-primary);
+  font: var(--type-font-action);
+}
+
+.card-window__actions :is(a, button) {
+  min-height: 2rem;
+  display: inline-flex;
+  align-items: center;
+  text-shadow: 0 1px 3px light-dark(rgb(255 255 255 / 0.8), rgb(0 0 0 / 0.8));
+}
+
+.card-window__actions :is(a, button):hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 
 .window__heading {
@@ -209,11 +310,11 @@
   overflow: auto;
 }
 
-/* Apply opacity to each frame independently of the nested window. */
+/* Keep the halo on the front window, including when a companion is open. */
 .window:has(> .window--record[open]:not(.is-behind)),
 .window--record.is-open.is-behind {
   --window-frame-opacity: 0.9;
-  --window-shadow-opacity: 0.2;
+  --window-halo-opacity: 0;
 }
 .window:is(.window--record, :has(> .window--record))
   > :is(.window__title, .window__sheet) {
