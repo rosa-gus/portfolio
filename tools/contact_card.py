@@ -122,12 +122,14 @@ def card_qr_svg(portfolio_url):
         f'  <path transform="translate({x} {y})" fill-rule="evenodd" d="{finder_path}"/>'
         for x, y in finder_origins
     )
-    elements.extend(
-        f'  <rect x="{x}" y="{y}" width="1" height="1"/>'
+    # Fill the modules together to avoid antialiasing seams at shared edges.
+    modules_path = "".join(
+        f"M{x} {y}h1v1h-1z"
         for y, row in enumerate(matrix)
         for x, dark in enumerate(row)
         if dark and (x, y) not in finder_cells
     )
+    elements.append(f'  <path d="{modules_path}"/>')
     return ("\n".join([*elements, "</svg>"]) + "\n").encode("utf-8")
 
 
