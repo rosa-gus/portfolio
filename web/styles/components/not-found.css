@@ -42,12 +42,17 @@
   text-wrap: balance;
 }
 
-.not-found__status .inline-divider {
-  color: inherit;
+.not-found__status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.875rem;
 }
 
-.not-found__status {
-  font-size: 0.75rem;
+.not-found__status > .inline-divider--outlined {
+  inline-size: 1.4em;
+  block-size: 1cap;
+  color: inherit;
 }
 
 .not-found__message .text-action {

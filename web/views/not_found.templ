@@ -33,7 +33,11 @@ templ NotFoundPage(basePath string) {
 					hidden
 				></canvas>
 				<div class="not-found__message">
-					<p class="not-found__status meta-text"><span>404</span><span class="inline-divider" aria-hidden="true"></span><span>Página não encontrada</span></p>
+					<p class="not-found__status meta-text">
+						<span>404</span>
+						<span class="inline-divider inline-divider--outlined" aria-hidden="true"></span>
+						<span>Página não encontrada</span>
+					</p>
 					<h1>você se entregou ao sortilégio das curvas do mar</h1>
 					<a class="text-action" href={ siteURL(basePath, "/#case") } data-not-found-back>
 						@ArrowGlyph("left")
