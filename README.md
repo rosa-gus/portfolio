@@ -7,7 +7,7 @@ poetics of the digital archive”.
 
 ## Development
 
-Requires Go 1.26+, Node.js 20.19+ or 22.12+ with npm, and Python 3.10+ with Pillow 10–12.
+Requires Go 1.26+, Node.js 20.19+ or 22.12+ with npm, and Python 3.10+ with the dependencies in `tools/requirements.txt`.
 
 ```sh
 npm install
@@ -23,7 +23,7 @@ the Go server and refresh image dimensions.
 | --- | --- |
 | `npm run assets:dev` | Watch the production asset bundle. |
 | `npm run assets:build` | Build assets and extract image dimensions. |
-| `npm run card:build` | Generate the contact card front, back, and combined download PNG in `web/assets/contact/`. The asset build also runs it. |
+| `npm run card:build` | Generate the contact card PNGs and QR SVG in `web/assets/contact/`. The asset build also runs it. |
 | `npm run generate` | Regenerate Go templates from `.templ` sources. |
 | `npm run check` | Check TypeScript types. |
 | `go test ./...` | Run Go tests. On a fresh checkout, build assets and generate templates first. |

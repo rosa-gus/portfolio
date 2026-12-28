@@ -765,5 +765,5 @@
 .contact-card__qr {
   aspect-ratio: 1;
   background-color: #bc5058;
-  mask: url("/contact/qr.svg") center / contain no-repeat;
+  mask: url("/contact/card-qr.svg") center / contain no-repeat;
 }

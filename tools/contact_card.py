@@ -3,9 +3,11 @@ import json
 import re
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, urlencode, urlsplit
 
+import qrcode
 from PIL import Image, ImageDraw, ImageFont
+from qrcode.constants import ERROR_CORRECT_H
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -89,6 +91,53 @@ def back_face(email, portfolio_url, github_url):
     return image
 
 
+def card_qr_svg(portfolio_url):
+    address = urlsplit(portfolio_url)
+    query = [(key, value) for key, value in parse_qsl(address.query, keep_blank_values=True) if key != "open"]
+    query.append(("open", "contact-card"))
+    card_url = address._replace(query=urlencode(query), fragment="").geturl()
+
+    border = 4
+    code = qrcode.QRCode(error_correction=ERROR_CORRECT_H, border=border)
+    code.add_data(card_url)
+    code.make()
+    matrix = code.get_matrix()
+    size = len(matrix)
+    far_corner = size - border - 7
+    finder_origins = [(border, border), (far_corner, border), (border, far_corner)]
+    finder_cells = {
+        (x, y)
+        for left, top in finder_origins
+        for y in range(top, top + 7)
+        for x in range(left, left + 7)
+    }
+
+    # Replace each square finder pattern with the card's rounded outline.
+    finder_path = (
+        "M1.2 0h4.6A1.2 1.2 0 0 1 7 1.2v4.6A1.2 1.2 0 0 1 5.8 7H1.2"
+        "A1.2 1.2 0 0 1 0 5.8V1.2A1.2 1.2 0 0 1 1.2 0Z M1 1h5v5H1z M2 2h3v3H2z"
+    )
+    elements = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}">']
+    elements.extend(
+        f'  <path transform="translate({x} {y})" fill-rule="evenodd" d="{finder_path}"/>'
+        for x, y in finder_origins
+    )
+    elements.extend(
+        f'  <rect x="{x}" y="{y}" width="1" height="1"/>'
+        for y, row in enumerate(matrix)
+        for x, dark in enumerate(row)
+        if dark and (x, y) not in finder_cells
+    )
+    return ("\n".join([*elements, "</svg>"]) + "\n").encode("utf-8")
+
+
+def write_asset(destination, data, temporary):
+    if not destination.exists() or destination.read_bytes() != data:
+        pending = Path(temporary) / destination.name
+        pending.write_bytes(data)
+        pending.replace(destination)
+
+
 def generate():
     profile = json.loads((ROOT / "internal/portfolio/data/profile.json").read_text(encoding="utf-8"))
     contact = profile["contact"]
@@ -98,7 +147,9 @@ def generate():
         raise ValueError("Contact card fileStem must be a lowercase filename stem")
 
     front = front_face(profile["identity"]["name"], card)
-    back = back_face(contact["email"], card["portfolioURL"], contact.get("githubURL"))
+    portfolio_url = card["portfolioURL"]
+    back = back_face(contact["email"], portfolio_url, contact.get("githubURL"))
+    qr_svg = card_qr_svg(portfolio_url)
 
     download = Image.new("RGBA", (WIDTH, HEIGHT * 2))
     download.paste(front, (0, 0))
@@ -113,14 +164,10 @@ def generate():
     output.mkdir(exist_ok=True)
     with TemporaryDirectory(dir=output) as temporary:
         for filename, image in ((f"{stem}-frente.png", front), (f"{stem}-verso.png", back), (f"{stem}.png", download)):
-            destination = output / filename
             encoded = io.BytesIO()
             image.save(encoded, format="PNG")
-            data = encoded.getvalue()
-            if not destination.exists() or destination.read_bytes() != data:
-                pending = Path(temporary) / filename
-                pending.write_bytes(data)
-                pending.replace(destination)
+            write_asset(output / filename, encoded.getvalue(), temporary)
+        write_asset(output / "card-qr.svg", qr_svg, temporary)
 
 
 if __name__ == "__main__":
