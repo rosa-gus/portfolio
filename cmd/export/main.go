@@ -87,6 +87,15 @@ func exportSite(ctx context.Context, cfg config) (string, error) {
 		if err := renderPage(sitepath.WithCanonicalURL(ctx, canonicalURL), filename, component); err != nil {
 			return err
 		}
+		if cfg.basePath == "" {
+			relative, err := filepath.Rel(temporary, filename)
+			if err != nil {
+				return err
+			}
+			if err := writeLegacyRedirect(filepath.Join(temporary, "portfolio", relative), canonicalURL); err != nil {
+				return err
+			}
+		}
 		sitemap = append(sitemap, sitemapEntry{Location: canonicalURL})
 		return nil
 	}

@@ -176,7 +176,7 @@ For GitHub Pages:
 
 ```sh
 SITE_ORIGIN=https://rosa-gus.github.io \
-SITE_BASE_PATH=/portfolio \
+SITE_BASE_PATH= \
 npm run site:build
 ```
 
@@ -191,9 +191,11 @@ directory must be repository-relative, dedicated to exports, and neither the
 repository root nor a symlink. A successful export replaces its contents.
 
 The export includes pages, assets, `.nojekyll`, `sitemap.xml`, and `robots.txt`.
-For a GitHub Pages project site under `/portfolio/`, submit
-`/portfolio/sitemap.xml` in Search Console and serve `robots.txt` from the host
-root for crawlers to discover it.
+Publish from the `rosa-gus.github.io` repository with GitHub Actions selected
+as the Pages source. Submit `https://rosa-gus.github.io/sitemap.xml` in Search
+Console. Root exports also include redirect pages under `/portfolio/` for Home,
+case studies, and articles, preserving query parameters and fragments through
+JavaScript. Without JavaScript, each redirect provides a link to its new URL.
 
 ## Credits
 
