@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -22,6 +23,9 @@ func TestExportCanonicalURLsServePagesWithoutRedirect(t *testing.T) {
 	output, err := exportSite(t.Context(), config{origin: origin, basePath: basePath, output: "public"})
 	if err != nil {
 		t.Fatal(err)
+	}
+	if _, err := os.Stat(filepath.Join(output, "portfolio", "index.html")); !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("subpath export must not generate legacy redirects: %v", err)
 	}
 
 	sitemap, err := os.ReadFile(filepath.Join(output, "sitemap.xml"))
@@ -65,6 +69,50 @@ func TestExportCanonicalURLsServePagesWithoutRedirect(t *testing.T) {
 		}
 		if !strings.Contains(response.Body.String(), `<link rel="canonical" href="`+entry.Location+`">`) {
 			t.Errorf("canonical tag does not match sitemap URL %s", entry.Location)
+		}
+	}
+}
+
+func TestRootExportRedirectsEveryLegacyPage(t *testing.T) {
+	t.Chdir(t.TempDir())
+	const origin = "https://rosa-gus.github.io"
+	output, err := exportSite(t.Context(), config{origin: origin, output: "public"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(output, "sitemap.xml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var sitemap sitemapURLSet
+	if err := xml.Unmarshal(data, &sitemap); err != nil {
+		t.Fatal(err)
+	}
+	if len(sitemap.URLs) < 2 {
+		t.Fatal("expected Home and content pages")
+	}
+	server := http.FileServer(http.Dir(output))
+	for _, entry := range sitemap.URLs {
+		target, err := url.Parse(entry.Location)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.HasPrefix(target.Path, "/portfolio/") {
+			t.Fatalf("legacy redirect leaked into sitemap: %s", entry.Location)
+		}
+		response := httptest.NewRecorder()
+		server.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/portfolio"+target.Path+"?open=contact-card", nil))
+		if response.Code != http.StatusOK {
+			t.Fatalf("legacy page %s returned %d", target.Path, response.Code)
+		}
+		for _, want := range []string{
+			`<link rel="canonical" href="` + entry.Location + `">`,
+			`window.location.replace("` + entry.Location + `" + window.location.search + window.location.hash);`,
+			`<a href="` + entry.Location + `">`,
+		} {
+			if !strings.Contains(response.Body.String(), want) {
+				t.Errorf("legacy page %s missing %s", target.Path, want)
+			}
 		}
 	}
 }
