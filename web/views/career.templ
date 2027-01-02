@@ -17,7 +17,7 @@ templ CareerPanel(career portfolio.ProfileCareer, projects []portfolio.Project, 
 		@ScrollArea("Conteúdo de carreira", "vertical") {
 			<div class="career-record">
 				<h2 class="career-record__title" id="career-title">{ career.Heading }</h2>
-				<div class="career-timeline scroll-area scroll-area--no-shadow" data-scroll-area data-axis="horizontal" data-scroll-initial="end">
+				<div class="career-timeline scroll-area" data-scroll-area data-axis="horizontal" data-scroll-initial="end">
 					<button type="button" class="career-timeline__arrow" data-scroll-step="previous" aria-label="Voltar na trajetória" aria-disabled="true">
 						<span class="ui-arrow ui-arrow--left" aria-hidden="true">↑</span>
 					</button>
